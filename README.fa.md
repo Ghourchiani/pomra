@@ -20,7 +20,7 @@
 ## نصب
 
 - **باینری:** [Releases · v0.1.0](https://github.com/BTF-Kabir-2020/pomra/releases/tag/v0.1.0) (لینوکس / مک / ویندوز + `SHA256SUMS.txt`)
-- **داکر:** `docker pull ghcr.io/btf-kabir-2020/pomra:0.1.0` (GitHub Packages / GHCR)
+- **داکر:** `docker pull ghcr.io/ghourchiani/pomra:0.1.0` (GitHub Packages / GHCR)
 - **از سورس:** پایین
 
 مستندات داخل همین ریپو هستند — Wiki خانهٔ دوم docs نیست.

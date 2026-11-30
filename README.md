@@ -20,7 +20,7 @@ It checks whether your shop or app can be fooled by forged callbacks, replays, r
 ## Install
 
 - **Binaries:** [Releases · v0.1.0](https://github.com/BTF-Kabir-2020/pomra/releases/tag/v0.1.0) (Linux / macOS / Windows + `SHA256SUMS.txt`)
-- **Docker:** `docker pull ghcr.io/btf-kabir-2020/pomra:0.1.0` (GitHub Packages / GHCR)
+- **Docker:** `docker pull ghcr.io/ghourchiani/pomra:0.1.0` (GitHub Packages / GHCR)
 - **From source:** below
 
 Docs stay in this repo — the Wiki is not a second docs home.

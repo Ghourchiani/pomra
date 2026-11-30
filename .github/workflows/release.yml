@@ -63,7 +63,7 @@ jobs:
 
             - Not a gateway · not SaaS · optional-first
             - `pomra wow` intentional FAIL (exit 2) is expected
-            - Install: download a binary below · or `docker pull ghcr.io/btf-kabir-2020/pomra:0.1.0`
+            - Install: download a binary below · or `docker pull ghcr.io/ghourchiani/pomra:0.1.0`
             - Docs: README · `docs/GETTING_STARTED.md` · `docs/TUTORIAL.md`
 
             Verify: `sha256sum -c SHA256SUMS.txt`
@@ -80,7 +80,10 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/btf-kabir-2020/pomra
+          # Namespace = GitHub org `ghourchiani` (personal login stays BTF-Kabir-2020).
+          images: |
+            ghcr.io/ghourchiani/pomra
+            ghcr.io/btf-kabir-2020/pomra
           tags: |
             type=semver,pattern={{version}}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}

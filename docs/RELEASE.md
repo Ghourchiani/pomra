@@ -31,7 +31,7 @@ git push origin v0.1.0
 
 ## 3. After Release UI is green
 - [ ] Confirm binaries + `SHA256SUMS.txt` on the Release page
-- [ ] Confirm GHCR: `docker pull ghcr.io/btf-kabir-2020/pomra:0.1.0` (Packages tab)
+- [ ] Confirm GHCR: `docker pull ghcr.io/ghourchiani/pomra:0.1.0` (org Packages; legacy mirror `btf-kabir-2020` OK)
 - [ ] Social preview: `docs/media/social/github-social.jpg`
 - [ ] Wiki: leave thin (Home → README) or disable — do **not** duplicate `docs/`
 - [ ] Post from `docs/media/COPY_PACK.md` when ready
