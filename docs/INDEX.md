@@ -46,6 +46,7 @@
 - [media/COPY_PACK](media/COPY_PACK.md) — paste captions (X · Bluesky · IG · LI · YT · TG · Reddit · HN · …)
 - [media/GHOURCHIANI_SITE](media/GHOURCHIANI_SITE.md) — blog + projects paste for ghourchiani.ir
 - Site drafts: [`site-drafts/`](site-drafts/) — drop-in EN/FA posts + project pages
+- [CRYPTO](CRYPTO.md) — optional signing/encryption algs (none · HMAC · Ed25519 · RSA · AES-GCM)
 - [RELEASE](RELEASE.md) — tag checklist · Social preview · binaries (no npm required)
 - [UPLOAD_GUIDE](UPLOAD_GUIDE.md) — راهنمای گام‌به‌گام آپلود و ریلیز (FA)
 - [PREFLIGHT_AUDIT](PREFLIGHT_AUDIT.md) — ریسک هیستوری/نشت + درس کامیونیتی و اخبار

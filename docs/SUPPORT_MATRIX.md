@@ -26,7 +26,13 @@
 - Enabling Binance/Zarinpal/Kafka **never forces** others to install those stacks.
 - End-users of merchants are not annoyed: scans run in CI/staging, not on every payment UX.
 
+## Crypto posture (optional)
+See [`CRYPTO.md`](CRYPTO.md). Plaintext + HMAC-SHA256 remains the default comfort path.  
+AES-256-GCM · Ed25519 · RSA-SHA256 · HMAC-SHA512/SHA1 are **opt-in** (`pomra crypto list`).  
+Having encryption available does **not** make encryption mandatory for any user.
+
 ## Gaps still honest
 - No live sandbox e2e against Binance/PayPal/Zarinpal production APIs in CI
-- No RSA cert auto-fetch bundled as Complete
+- No RSA cert auto-fetch / CA auto-pin bundled as Complete
 - No commercial support contract
+- No proprietary PSP cipher suites beyond the catalog (extend optionally, never Core)

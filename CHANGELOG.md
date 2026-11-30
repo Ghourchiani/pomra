@@ -6,6 +6,7 @@ First public cut of **Pomra** — local Evidence→Verdict CLI for payment webho
 
 ### Added
 - CLI: `explain` · `doctor` · `demo` · `wow` · `scan` · `sign` · `verify` · `init` · `providers` · `adapters` · `capabilities`
+- Optional crypto catalog (`pomra crypto list`): `none` · HMAC-SHA256/512/1 · Ed25519 · RSA-SHA256 · AES-256-GCM (`encrypt`/`decrypt`); plaintext remains valid — see `docs/CRYPTO.md`
 - Verdicts PASS / FAIL / INCONCLUSIVE with exit `0 / 1 / 2 / 3` (missing evidence ≠ PASS)
 - Scenarios: forged, replay, duplicate, concurrent, amount, Iran `verify_api_*`
 - Optional witnesses: http_json · sql · graphql · grpc · kafka/rabbit observe · redis

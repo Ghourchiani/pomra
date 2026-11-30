@@ -44,6 +44,14 @@ func All() []Cap {
 		{ID: "platform.k8s", Level: Optional, Kind: "engine", Mandatory: false, Description: "Optional Kubernetes Job/Deployment manifests", EnableHint: "kubectl apply -k deploy/kubernetes"},
 		{ID: "platform.windows_cmd", Level: Optional, Kind: "engine", Mandatory: false, Description: "Windows CMD build.bat (no PowerShell required)", EnableHint: "scripts\\build.bat"},
 
+		{ID: "crypto.none", Level: Core, Kind: "engine", Mandatory: false, Description: "Plaintext / no encryption step is a first-class choice"},
+		{ID: "crypto.hmac_sha256", Level: Core, Kind: "engine", Mandatory: false, Description: "HMAC-SHA256 sign/verify"},
+		{ID: "crypto.hmac_sha512", Level: Optional, Kind: "engine", Mandatory: false, Description: "HMAC-SHA512", EnableHint: "--alg hmac-sha512"},
+		{ID: "crypto.hmac_sha1", Level: Optional, Kind: "engine", Mandatory: false, Description: "HMAC-SHA1 legacy", EnableHint: "--alg hmac-sha1 --allow-legacy"},
+		{ID: "crypto.ed25519", Level: Optional, Kind: "engine", Mandatory: false, Description: "Ed25519 signatures", EnableHint: "--alg ed25519 --key"},
+		{ID: "crypto.rsa_sha256", Level: Optional, Kind: "engine", Mandatory: false, Description: "RSA-SHA256 PEM sign/verify", EnableHint: "--alg rsa-sha256 --pem"},
+		{ID: "crypto.aes_256_gcm", Level: Optional, Kind: "engine", Mandatory: false, Description: "AES-256-GCM body encryption", EnableHint: "pomra encrypt --alg aes-256-gcm"},
+
 		{ID: "provider.generic", Level: Core, Kind: "provider", Mandatory: false, Description: "Generic HMAC — default dialect"},
 		{ID: "provider.stripe", Level: Optional, Kind: "provider", Mandatory: false, Description: "Stripe-Signature helper", EnableHint: "--provider stripe"},
 		{ID: "provider.paypal", Level: Optional, Kind: "provider", Mandatory: false, Description: "PayPal CRC32+RSA message builder/verify helpers", EnableHint: "--provider paypal"},
