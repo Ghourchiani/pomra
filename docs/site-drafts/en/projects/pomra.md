@@ -49,6 +49,7 @@ pomra doctor   # planned: 0
 
 ## Links
 
+- GitHub: [BTF-Kabir-2020/pomra](https://github.com/BTF-Kabir-2020/pomra)
 - Docs index: repo `docs/INDEX.md`
 - Media kit (stills + video + captions): `docs/MEDIA_KIT.md` · `docs/media/COPY_PACK.md`
 - Support / contact: [ghourchiani.ir/contact](/contact) · [about](/about)

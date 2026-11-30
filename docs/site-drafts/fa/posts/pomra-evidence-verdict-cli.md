@@ -41,6 +41,7 @@ pomra wow
 ```
 
 - پروژه: [/fa/projects/pomra](/fa/projects/pomra)
+- گیت‌هاب: [BTF-Kabir-2020/pomra](https://github.com/BTF-Kabir-2020/pomra)
 - کیت رسانه: در مخزن `docs/MEDIA_KIT.md`
 - نویسنده: [/fa/about](/fa/about) · تماس [/fa/contact](/fa/contact)
 
