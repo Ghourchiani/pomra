@@ -1,0 +1,147 @@
+{
+  "info": {
+    "_postman_id": "pomra-mock-sut-001",
+    "name": "Pomra mock-sut + HTTP contracts",
+    "description": "REST checks for examples/mock-sut and the optional webhook/witness contracts.\n\nStart SUT:\n  go run ./examples/mock-sut -addr 127.0.0.1:{{port}} -secret {{secret}}\n\nOr import OpenAPI: docs/openapi/pomra-http.v0.1.yaml\n\nNewman:\n  newman run docs/postman/Pomra.mock-sut.postman_collection.json -e docs/postman/Pomra.local.postman_environment.json",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:18080" },
+    { "key": "secret", "value": "test-secret" },
+    { "key": "payment_ref", "value": "pay_postman_1" },
+    { "key": "amount", "value": "10000" },
+    { "key": "currency", "value": "IRR" }
+  ],
+  "item": [
+    {
+      "name": "1. Witness — empty state",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('has credits array', () => Array.isArray(j.credits));",
+              "pm.test('processing_complete boolean', () => typeof j.processing_complete === 'boolean');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/state?payment_ref={{payment_ref}}&provider=generic"
+      }
+    },
+    {
+      "name": "2. Webhook — signed POST (generic HMAC)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = {",
+              "  payment_ref: pm.collectionVariables.get('payment_ref'),",
+              "  amount: Number(pm.collectionVariables.get('amount')),",
+              "  currency: pm.collectionVariables.get('currency')",
+              "};",
+              "const raw = JSON.stringify(body);",
+              "const ts = Math.floor(Date.now() / 1000).toString();",
+              "const secret = pm.collectionVariables.get('secret');",
+              "const msg = ts + '.' + raw;",
+              "const sig = CryptoJS.HmacSHA256(msg, secret).toString();",
+              "pm.collectionVariables.set('webhook_body', raw);",
+              "pm.collectionVariables.set('ts', ts);",
+              "pm.collectionVariables.set('sig', sig);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('webhook accepted', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Timestamp", "value": "{{ts}}" },
+          { "key": "X-Signature", "value": "{{sig}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{webhook_body}}"
+        },
+        "url": "{{baseUrl}}/webhook"
+      }
+    },
+    {
+      "name": "3. Witness — after credit",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('credited', () => ['credited','paid','success'].includes(j.payment_status));",
+              "pm.test('at least one credit', () => j.credits.length >= 1);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/state?payment_ref={{payment_ref}}"
+      }
+    },
+    {
+      "name": "4. Webhook — bad signature rejected",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = { payment_ref: 'pay_bad', amount: 1, currency: 'IRR' };",
+              "pm.collectionVariables.set('bad_body', JSON.stringify(body));",
+              "pm.collectionVariables.set('ts', Math.floor(Date.now()/1000).toString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects bad sig', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Timestamp", "value": "{{ts}}" },
+          { "key": "X-Signature", "value": "deadbeef" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{bad_body}}"
+        },
+        "url": "{{baseUrl}}/webhook"
+      }
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+openapi: 3.0.3
+info:
+  title: Pomra HTTP contracts (optional)
+  version: 0.1.0
+  description: |
+    Pomra is a **CLI**, not a hosted REST API.
+    This OpenAPI describes the **optional HTTP shapes** you implement (or the `examples/mock-sut` reference):
+
+    1. Payment webhook your SUT receives (stimulus target)
+    2. Witness JSON state endpoint Pomra polls
+    3. Optional alert webhook Pomra may POST on FAIL
+
+    Import into Swagger UI / Postman / Insomnia / Stoplight.
+  contact:
+    name: Pouya Ghourchiani
+    url: https://ghourchiani.ir/contact
+    email: pouya@pouyagh.ir
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+
+servers:
+  - url: http://127.0.0.1:18080
+    description: Local mock-sut default (use a free port if busy — see make sim)
+  - url: http://127.0.0.1:{port}
+    description: Custom local port
+    variables:
+      port:
+        default: "18080"
+
+tags:
+  - name: Stimulus
+    description: Webhook your handler exposes (Pomra POSTs here in live mode)
+  - name: Witness
+    description: Read-only state Pomra observes after stimulus
+  - name: Alerts
+    description: Optional FAIL notify sink (you host)
+
+paths:
+  /webhook:
+    post:
+      tags: [Stimulus]
+      summary: Payment webhook callback (generic HMAC dialect)
+      description: |
+        Default `provider=generic` dialect.
+        Signature = hex(HMAC_SHA256(secret, "{ts}.{raw_body}")).
+        Other dialects (Stripe, Standard Webhooks, …) change headers — see docs/CRYPTO.md and docs/providers.md.
+      operationId: postWebhook
+      parameters:
+        - name: X-Timestamp
+          in: header
+          required: true
+          schema:
+            type: string
+            example: "1700000000"
+        - name: X-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            description: hex HMAC-SHA256
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookBody"
+            example:
+              payment_ref: pay_demo_1
+              amount: 10000
+              currency: IRR
+      responses:
+        "200":
+          description: Accepted by SUT (does not mean payment is safe — Pomra judges via witness)
+        "401":
+          description: Bad signature / skew
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /state:
+    get:
+      tags: [Witness]
+      summary: Witness JSON snapshot
+      description: |
+        Pomra GETs this after stimulus. Same JSON shape is reused by GraphQL/Kafka snapshot/Redis helpers.
+      operationId: getWitnessState
+      parameters:
+        - name: payment_ref
+          in: query
+          required: false
+          schema:
+            type: string
+            example: pay_demo_1
+        - name: merchant_ref
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: provider
+          in: query
+          required: false
+          schema:
+            type: string
+            example: generic
+      responses:
+        "200":
+          description: Witness snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WitnessState"
+
+  /pomra/alert:
+    post:
+      tags: [Alerts]
+      summary: Optional FAIL alert webhook (integrator-hosted)
+      description: |
+        When you pass `--alert-webhook URL`, Pomra POSTs a JSON event on FAIL.
+        Path is illustrative — any URL works.
+      operationId: postAlert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertEvent"
+      responses:
+        "200":
+          description: Sink accepted
+        "204":
+          description: Sink accepted (no body)
+
+components:
+  schemas:
+    WebhookBody:
+      type: object
+      required: [payment_ref, amount]
+      properties:
+        payment_ref:
+          type: string
+        amount:
+          type: integer
+          format: int64
+        currency:
+          type: string
+          example: IRR
+        merchant_ref:
+          type: string
+
+    Credit:
+      type: object
+      properties:
+        credit_id:
+          type: string
+        amount:
+          type: integer
+          format: int64
+        currency:
+          type: string
+
+    WitnessState:
+      type: object
+      required: [payment_status, credits, processing_complete]
+      properties:
+        payment_status:
+          type: string
+          enum: [pending, credited, paid, success, failed]
+        credits:
+          type: array
+          items:
+            $ref: "#/components/schemas/Credit"
+        processing_complete:
+          type: boolean
+
+    AlertEvent:
+      type: object
+      properties:
+        source:
+          type: string
+          example: pomra
+        level:
+          type: string
+          example: alert
+        message:
+          type: string
+        report:
+          type: object
+          additionalProperties: true
+          description: Pomra report fragment (optional)

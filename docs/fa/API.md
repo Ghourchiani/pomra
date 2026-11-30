@@ -2,6 +2,8 @@
 
 Pomra سرویس REST عمومی نیست — **CLI** است. قراردادها روی *اپ شما* پیاده می‌شوند.
 
+OpenAPI + Postman + تست REST: [`../API_DOCS.md`](../API_DOCS.md) · [`../openapi/pomra-http.v0.1.yaml`](../openapi/pomra-http.v0.1.yaml)
+
 ## ۱) وب‌هوک (محرک)
 ```http
 POST /webhook

@@ -3,6 +3,8 @@
 Pomra is a **CLI**, not a hosted REST API.  
 These are the **optional** contracts you implement on *your* side.
 
+**Machine-readable + Postman:** [`API_DOCS.md`](API_DOCS.md) · OpenAPI [`openapi/pomra-http.v0.1.yaml`](openapi/pomra-http.v0.1.yaml) · Postman [`postman/`](postman/)
+
 ## 1. Webhook stimulus (live mode only)
 
 ```http
