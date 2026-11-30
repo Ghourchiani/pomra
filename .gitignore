@@ -1,0 +1,27 @@
+bin/
+dist/
+*.exe
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Go
+coverage.out
+vendor/
+
+# Rust
+crates/*/target/
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+packs/*/.venv/
+*.pyc
+
+# Media build cache (keep MP4/JPG/SVG; drop frame dumps)
+docs/media/video/frames/

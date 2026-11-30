@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pomra.evidence.v0.1",
+  "type": "object",
+  "required": ["schema", "run_id", "scenario_id", "subject", "capabilities", "baseline", "after", "stimulus", "derived"],
+  "properties": {
+    "schema": { "const": "pomra.evidence.v0.1" },
+    "run_id": { "type": "string" },
+    "scenario_id": { "type": "string" },
+    "subject": {
+      "type": "object",
+      "required": ["provider", "merchant_ref", "payment_ref"]
+    },
+    "capabilities": { "type": "object" },
+    "baseline": { "type": "object" },
+    "after": { "type": "object" },
+    "stimulus": { "type": "object" },
+    "derived": {
+      "type": "object",
+      "required": ["delta_credit_count", "new_credit_ids"]
+    }
+  }
+}

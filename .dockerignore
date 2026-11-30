@@ -1,0 +1,9 @@
+bin/
+docs/media/video/frames/
+**/.venv/
+**/node_modules/
+**/target/
+.git/
+*.log
+.env
+.env.*

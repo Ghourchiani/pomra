@@ -1,0 +1,65 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - run: go test ./...
+      - run: go build -o bin/pomra ./cmd/pomra
+      - run: ./bin/pomra adapters
+      - run: ./bin/pomra doctor | tee /tmp/doctor.txt
+      - run: |
+          grep -q 'planned: 0' /tmp/doctor.txt
+      - run: |
+          ./bin/pomra scan --scenario forged; ec=$?; test $ec -eq 0 -o $ec -eq 2 -o $ec -eq 3
+      - run: GOOS=windows GOARCH=amd64 go build -o bin/pomra-windows-amd64.exe ./cmd/pomra
+
+  go-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - run: go test ./...
+      - run: go build -o bin/pomra.exe ./cmd/pomra
+      - run: .\bin\pomra.exe doctor
+      - run: .\bin\pomra.exe adapters
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+        working-directory: crates/pomra-crypto
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev]"
+        working-directory: sdk/python
+      - run: pytest -q
+        working-directory: sdk/python
+      - run: pip install pytest && pytest -q
+        working-directory: packs/iran
+
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node --check sdk/js/index.js

@@ -1,0 +1,29 @@
+name: Feature / adapter request
+description: Optional adapter, provider dialect, or DX improvement
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New brokers/DBs must stay **optional**. Do not request mandatory infra.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      placeholder: What Evidence→Verdict gap are you hitting?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      placeholder: Adapter? Scenario? Docs only?
+    validations:
+      required: true
+  - type: checkboxes
+    id: optional
+    attributes:
+      label: Optional-first
+      options:
+        - label: This stays opt-in (nothing mandatory to run pomra init / wow)
+          required: true

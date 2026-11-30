@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: pomra
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - job-demo.yaml
+commonLabels:
+  app.kubernetes.io/part-of: pomra

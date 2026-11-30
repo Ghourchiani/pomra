@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Support / contact
+    url: https://ghourchiani.ir/contact
+    about: Human maintainer — not a company SLA
+  - name: Security vulnerability
+    url: https://github.com/BTF-Kabir-2020/pomra/blob/master/SECURITY.md
+    about: Private / responsible disclosure — see SECURITY.md

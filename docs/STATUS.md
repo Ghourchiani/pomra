@@ -1,0 +1,95 @@
+# Pomra — Project Status (source of truth)
+
+Last updated: 2026-11-30 (release-ready)
+Backup: `/root/backups/pomra-pre-impl-20261130T055944Z.tgz`  
+Git: local repo on `master`
+
+## What this product is
+**Payment Security Testing CLI** — named scenarios → Evidence via Witness → **PASS / FAIL / INCONCLUSIVE** → exit `0/1/2/3`.
+
+Not a payment gateway. Not a job queue. Not hosted SaaS.
+
+## Locked architecture
+| Area | Decision |
+|------|----------|
+| Languages | Go core · Rust security engine · Python + JS authoring |
+| Infra | No mandatory Redis/Kafka/Rabbit/DB |
+| Extensibility | Optional Witness/Stimulus adapters |
+| Artifact | JSON (`pomra.*.v0.1`) |
+| Provider Complete | `generic` HMAC only |
+| Verdicts | missing evidence ≠ PASS |
+
+## Capability matrix
+
+| Capability | Implemented | Validated | Release-Ready |
+|------------|-------------|-----------|---------------|
+| CLI `demo` / `scan` / `sign` / `verify` / `providers` / `adapters` | yes | yes | yes (v0.1) |
+| `--assertion-file` load | yes | yes | yes |
+| Live `scan` webhook + `http_json` | yes | yes (Go e2e) | yes |
+| Evidence + Derived deltas | yes | yes | yes |
+| Verdict + exit 0/1/2/3 | yes | yes | yes |
+| Scenarios forged/replay/dup/concurrent/amount | yes | yes | yes |
+| Witness instrumentation | yes | yes | yes |
+| Witness http_json | yes | yes | yes |
+| Witness sql SELECT-only | yes | yes (sqlite) | yes (optional) |
+| Witness graphql | yes | yes | yes (optional) |
+| Witness kafka/rabbit observe (HTTP snapshot) | yes | yes | yes (optional) |
+| Witness redis_observe (RESP GET) | yes | yes (fake RESP e2e) | yes (optional) |
+| Stimulus webhook HTTP | yes | yes | yes |
+| Stimulus api (REST) | yes | yes | yes (optional) |
+| Stimulus kafka publish bridge | yes | yes | yes (optional) |
+| Witness gRPC-JSON gateway | yes | yes | yes (optional) |
+| Rust parse/canonicalize/sign/verify + golden | yes | cargo test | yes |
+| Rust fuzz-like corpus + cargo-fuzz scaffold (`fuzz/Cargo.toml`) | yes | unit (+ optional nightly fuzz) | yes |
+| Python authoring SDK + pyproject | yes | pytest | yes |
+| JS authoring SDK | yes | `node --check` | yes (authoring; npm publish later) |
+| mock-sut example | yes | manual/`make live-demo` | yes |
+| WooCommerce notes + WP witness example | yes | doc/example | yes (optional) |
+| Stripe/Zarinpal/IDPay/NextPay dialect helpers | yes | unit | yes (optional; not PSP Complete) |
+| Linux / macOS (darwin amd64+arm64) / Windows CMD+PS / Docker / Kubernetes / cross builds | yes | build scripts + deploy/kubernetes + release artifacts | yes |
+| Brand Pomra (coined) | yes | docs/BRAND_NAME.md | yes |
+| Planned catalog entries | **none** | doctor planned=0 | yes |
+| Capability catalog + `doctor` (nothing mandatory) | yes | yes | yes |
+| Export SARIF / HTML (optional) | yes | yes | yes |
+| Provider standard_webhooks + PayPal CRC + Binance Pay HMAC | yes | yes | optional |
+| Iran verify_api scenarios (zarinpal/idpay/nextpay family) | yes | yes | optional |
+| FA quickstart + `--lang fa` | yes | yes | yes |
+| `explain` 1s/3s + role docs (admin/dev/user) | yes | yes | yes |
+| Optional structured log + alert webhook | yes | yes | yes |
+| Full optional config example | yes | doc | yes |
+| Pomra Score + terminal scoreboard | yes | yes | yes (viral hook) |
+| Shareable HTML score page | yes | yes | yes |
+| `pomra init` + GH Action template | yes | yes | yes |
+| `pomra wow` first-impression alias | yes | yes | yes |
+| Input validation + SSRF/SQL UNION/GQL mutation guards | yes | yes | yes |
+| Assertion JSON Schema patterns (refs/currency/enums) | yes | schema | yes |
+| Support matrix (honest Binance/PayPal) | yes | doc | yes |
+| API contract doc | yes | doc | yes |
+| Homebrew Formula draft | yes | `packaging/homebrew/pomra.rb` | draft only (tap publish later) |
+| GitHub Release workflow (multi-OS + SHA256) | yes | workflow file | yes (needs public repo + tag) |
+| Issue/PR templates · CoC | yes | files | yes |
+| Upload/release human guide | yes | `docs/UPLOAD_GUIDE.md` | yes |
+| CHANGELOG v0.1.0 | yes | `CHANGELOG.md` | yes |
+| npm / PyPI / crates.io publish | deferred | local sdk/ | not a v0.1 blocker |
+| Media launch pack (carousel + shorts + mid) | yes | on disk | yes |
+| ghourchiani.ir blog/projects drafts | yes | `docs/site-drafts/` | paste when publishing site |
+
+## Legacy (do not extend)
+| Path | Role |
+|------|------|
+| `internal/fire` | Prototype HTTP fire |
+| `internal/outcome` | Prototype shell delta |
+| `packs/iran` | Early sketches |
+
+## Build & test
+```bash
+cd /root/pomra
+make test && make build
+./bin/pomra demo          # exit 2 expected
+./bin/pomra adapters
+./bin/pomra scan --assertion-file examples/scenarios/forged.example.json
+# live: terminal A → make mock-sut ; terminal B → make live-demo
+```
+
+## Honesty rule
+Market only **Validated** rows. Iran PSP / Stripe = not Complete.
