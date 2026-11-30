@@ -1,13 +1,23 @@
 # Optional live demo stack. Core never requires Docker — this is DX only.
+# Default port 17913 avoids crowded 3000/8080/18080. Override with POMRA_MOCK_PORT.
 services:
   mock-sut:
     image: golang:1.22-bookworm
     working_dir: /src
     volumes:
       - ./:/src
-    command: ["go", "run", "./examples/mock-sut", "-addr", ":18080", "-secret", "test-secret"]
+    environment:
+      - POMRA_SECRET=test-secret
+    command:
+      - go
+      - run
+      - ./examples/mock-sut
+      - -addr
+      - ":${POMRA_MOCK_PORT:-17913}"
+      - -secret
+      - test-secret
     ports:
-      - "18080:18080"
+      - "${POMRA_MOCK_PORT:-17913}:${POMRA_MOCK_PORT:-17913}"
 
   pomra:
     build: .
@@ -15,16 +25,18 @@ services:
       - mock-sut
     environment:
       - POMRA_ALLOW_PRIVATE=1
-    # allow-private: mock-sut is on docker network / private IP
+      - POMRA_SECRET=test-secret
+      - POMRA_WEBHOOK_URL=http://mock-sut:${POMRA_MOCK_PORT:-17913}/pomra/webhook
+      - POMRA_WITNESS_URL=http://mock-sut:${POMRA_MOCK_PORT:-17913}/pomra/state
     entrypoint: ["pomra"]
     command:
       - scan
       - --scenario
       - duplicate_initial
       - --webhook-url
-      - http://mock-sut:18080/webhook
+      - http://mock-sut:${POMRA_MOCK_PORT:-17913}/pomra/webhook
       - --witness-url
-      - http://mock-sut:18080/state
+      - http://mock-sut:${POMRA_MOCK_PORT:-17913}/pomra/state
       - --secret
       - test-secret
       - --allow-private

@@ -32,7 +32,7 @@ Dialect helpers exist for common webhook shapes. That is **not** the same as “
 
 ## Platforms
 
-Linux, Windows (CMD + PowerShell), Docker, Kubernetes manifests. Same binary story — see project page and `PLATFORM` docs in the repo.
+Linux, macOS, Windows (CMD + PowerShell), Docker, Kubernetes. Optional crypto catalog and OpenAPI/Postman HTTP contracts ship in-repo (`docs/CRYPTO.md`, `docs/API_DOCS.md`) — still not a hosted API.
 
 ## Try / next
 

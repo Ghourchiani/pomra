@@ -6,7 +6,7 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://127.0.0.1:18080" },
+    { "key": "baseUrl", "value": "http://127.0.0.1:17913" },
     { "key": "secret", "value": "test-secret" },
     { "key": "payment_ref", "value": "pay_postman_1" },
     { "key": "amount", "value": "10000" },
@@ -32,7 +32,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/state?payment_ref={{payment_ref}}&provider=generic"
+        "url": "{{baseUrl}}/pomra/state?payment_ref={{payment_ref}}&provider=generic"
       }
     },
     {
@@ -80,7 +80,7 @@
           "mode": "raw",
           "raw": "{{webhook_body}}"
         },
-        "url": "{{baseUrl}}/webhook"
+        "url": "{{baseUrl}}/pomra/webhook"
       }
     },
     {
@@ -102,7 +102,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/state?payment_ref={{payment_ref}}"
+        "url": "{{baseUrl}}/pomra/state?payment_ref={{payment_ref}}"
       }
     },
     {
@@ -140,7 +140,7 @@
           "mode": "raw",
           "raw": "{{bad_body}}"
         },
-        "url": "{{baseUrl}}/webhook"
+        "url": "{{baseUrl}}/pomra/webhook"
       }
     }
   ]

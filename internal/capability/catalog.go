@@ -24,6 +24,7 @@ type Cap struct {
 func All() []Cap {
 	return []Cap{
 		{ID: "engine.evidence_verdict", Level: Core, Kind: "engine", Mandatory: false, Description: "Evidence→Verdict pipeline (always in binary, no external deps)"},
+		{ID: "engine.panic_guard", Level: Core, Kind: "engine", Mandatory: false, Description: "Recover panics in CLI/runners → exit 1 or INCONCLUSIVE (no process crash cascade)"},
 		{ID: "engine.instrumentation", Level: Core, Kind: "engine", Mandatory: false, Description: "Offline in-process ledger for demo/CI without SUT"},
 		{ID: "stimulus.webhook_http", Level: Core, Kind: "stimulus", Mandatory: false, Description: "Default HTTP webhook stimulus (used only in live mode)"},
 		{ID: "stimulus.api", Level: Optional, Kind: "stimulus", Mandatory: false, Description: "Generic REST stimulus profiles", EnableHint: "--stimulus api --api-url"},
@@ -42,6 +43,9 @@ func All() []Cap {
 		{ID: "platform.windows", Level: Optional, Kind: "engine", Mandatory: false, Description: "Windows amd64 .exe (cross-build / build.ps1)", EnableHint: "scripts/build.ps1 or make build-windows"},
 		{ID: "platform.docker", Level: Optional, Kind: "engine", Mandatory: false, Description: "Container image + compose with mock-sut", EnableHint: "docker compose up"},
 		{ID: "platform.k8s", Level: Optional, Kind: "engine", Mandatory: false, Description: "Optional Kubernetes Job/Deployment manifests", EnableHint: "kubectl apply -k deploy/kubernetes"},
+		{ID: "platform.fleet_scan", Level: Optional, Kind: "engine", Mandatory: false, Description: "Multi-domain/IP/hybrid targets file + parallel fan-out; one bad host ≠ abort fleet", EnableHint: "--targets-file · --targets-parallel · job-scan-fleet*.yaml"},
+		{ID: "platform.load_balancer", Level: Optional, Kind: "engine", Mandatory: false, Description: "Optional nginx LB lab in front of multi mock-sut (or point URLs at your cloud LB)", EnableHint: "docker compose -f docker-compose.lb.yml up"},
+		{ID: "platform.unix_socket", Level: Optional, Kind: "engine", Mandatory: false, Description: "Dial unix domain socket for live HTTP (--unix-socket)", EnableHint: "--unix-socket /path.sock"},
 		{ID: "platform.windows_cmd", Level: Optional, Kind: "engine", Mandatory: false, Description: "Windows CMD build.bat (no PowerShell required)", EnableHint: "scripts\\build.bat"},
 
 		{ID: "crypto.none", Level: Core, Kind: "engine", Mandatory: false, Description: "Plaintext / no encryption step is a first-class choice"},
@@ -64,6 +68,10 @@ func All() []Cap {
 		{ID: "export.json", Level: Core, Kind: "export", Mandatory: false, Description: "Canonical JSON report (default stdout)"},
 		{ID: "export.sarif", Level: Optional, Kind: "export", Mandatory: false, Description: "SARIF 2.1.0 for AppSec CI", EnableHint: "--format sarif"},
 		{ID: "export.html", Level: Optional, Kind: "export", Mandatory: false, Description: "Human HTML report", EnableHint: "--format html"},
+		{ID: "export.compliance_card", Level: Optional, Kind: "export", Mandatory: false, Description: "One-page compliance summarize (text/md/json)", EnableHint: "pomra report summarize --file report.json"},
+		{ID: "export.report_diff", Level: Optional, Kind: "export", Mandatory: false, Description: "Regression diff between two reports", EnableHint: "pomra diff --a baseline.json --b current.json"},
+		{ID: "engine.suite", Level: Optional, Kind: "engine", Mandatory: false, Description: "Named multi-assertion suite file", EnableHint: "--suite-file examples/suites/ci-core.suite.json"},
+		{ID: "engine.lock_lab_prod", Level: Optional, Kind: "engine", Mandatory: false, Description: "Safety locks: lab (permissive) vs prod (https, no weak/tls-insecure/private)", EnableHint: "--lock lab|prod"},
 
 		{ID: "sdk.python", Level: Optional, Kind: "sdk", Mandatory: false, Description: "Assertion authoring", EnableHint: "pip install -e sdk/python"},
 		{ID: "sdk.js", Level: Optional, Kind: "sdk", Mandatory: false, Description: "Assertion authoring", EnableHint: "sdk/js"},
@@ -71,6 +79,10 @@ func All() []Cap {
 		{ID: "locale.fa", Level: Optional, Kind: "locale", Mandatory: false, Description: "Persian quickstart + --lang fa", EnableHint: "--lang fa"},
 		{ID: "observe.log", Level: Optional, Kind: "export", Mandatory: false, Description: "Structured JSON logs to stderr/file", EnableHint: "--log --log-file"},
 		{ID: "observe.alert", Level: Optional, Kind: "export", Mandatory: false, Description: "Webhook alert on FAIL", EnableHint: "--alert-webhook URL"},
+		{ID: "observe.history", Level: Optional, Kind: "export", Mandatory: false, Description: "Append-only JSONL scan/demo history", EnableHint: "--history-file or POMRA_HISTORY_FILE"},
+		{ID: "policy.net_lists", Level: Optional, Kind: "engine", Mandatory: false, Description: "Allow/deny/ignore host lists (whitelist/blacklist/ban/unlock)", EnableHint: "pomra policy … · --allow-host/--deny-host/--ignore-host"},
+		{ID: "policy.url_scheme", Level: Optional, Kind: "engine", Mandatory: false, Description: "Lock live targets to any|https|http", EnableHint: "--url-scheme https · pomra policy set-scheme"},
+		{ID: "policy.tls_client", Level: Optional, Kind: "engine", Mandatory: false, Description: "Optional TLS insecure / custom CA for live HTTP", EnableHint: "--tls-insecure · --tls-ca FILE"},
 		{ID: "ux.explain", Level: Core, Kind: "engine", Mandatory: false, Description: "1s/3s plain-language explain"},
 	}
 }

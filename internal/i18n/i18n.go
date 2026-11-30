@@ -18,34 +18,35 @@ func DoctorAdvice(lang string) []string {
 		return []string{
 			"آفلاین: pomra demo  (بدون شبکه، کافکا، دیتابیس)",
 			"زنده: webhook|api|kafka + --witness-url  (docs/fa/PLATFORM.md)",
-			"اختیاری: --format sarif|html ، --provider stripe|paypal|binance_pay|zarinpal ، --witness grpc",
+			"اختیاری: --format sarif|html ، --provider … ، --witness grpc ، pomra crypto list (docs/fa/CRYPTO.md)",
 			"پلتفرم: لینوکس / macOS / ویندوز CMD+PS / داکر / K8s — هیچ‌کدام اجباری نیست",
 		}
 	}
 	return []string{
 		"Offline: pomra demo  (no network, no broker, no DB)",
 		"Live: --stimulus webhook|api|kafka + --witness-url  (docs/PLATFORM.md)",
-		"Opt-in: --format sarif|html · --provider … · --witness grpc",
+		"Opt-in: --format sarif|html · --provider … · --witness grpc · pomra crypto list (docs/CRYPTO.md)",
 		"Platforms: Linux / macOS / Windows CMD+PS / Docker / K8s — none mandatory",
 	}
 }
 
 func Help(lang string) string {
 	if Normalize(lang) == "fa" {
-		return `Pomra — CLI تست امنیت وب‌هوک پرداخت (v0.1)
+		return `Pomra — تست امنیت پرداخت آنلاین (v0.1)
 
-هیچ زیرساختی اجباری نیست. کافکا/ردیس/دیتابیس/درگاه‌ها = اختیاری.
+پول جابه‌جا نمی‌کند · درگاه/بانک نیست · فقط می‌گوید سیستم با حقه گول می‌خورد یا نه.
+هیچ زیرساختی اجباری نیست (کافکا/ردیس/DB/درگاه = اختیاری).
 
-۱ ثانیه: CLI تست امنیت وب‌هوک پرداخت (درگاه/SaaS نیست).
-۳ ثانیه: ادمین=doctor · دولوپر=demo/scan · خریدار=بدون تاثیر.
+۱ ثانیه: تست امنیت پرداخت قبل از لانچ.
+۳ ثانیه: ادمین=doctor · دولوپر=demo/scan/wow · خریدار فروشگاه=بدون تاثیر.
 
   pomra explain|doctor [--lang fa]
-  pomra demo|scan …   [--log --log-file PATH --alert-webhook URL]
+  pomra demo|scan|wow …
+  pomra report summarize|diff · policy · history
   pomra capabilities|providers|adapters|crypto list
-  pomra sign|verify|encrypt|decrypt   # رمز/امضا اختیاری — docs/CRYPTO.md
 
-خروجی: 0 موفق · 1 ابزار · 2 FAIL · 3 نامشخص
-نقش‌ها: docs/fa/ROLES.md
+خروجی: 0 سبز · 1 خطا · 2 قرمز · 3 نامشخص (نامشخص ≠ سالم)
+نقش‌ها: docs/fa/ROLES.md · معرفی ساده: docs/fa/README.md
 `
 	}
 	return "" // caller uses English help

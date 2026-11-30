@@ -32,7 +32,7 @@ tags: [engineering, security, golang, webhooks]
 
 ## پلتفرم
 
-لینوکس، ویندوز (CMD + PowerShell)، Docker، مانیفست Kubernetes. جزئیات در صفحهٔ پروژه و `PLATFORM`.
+لینوکس، macOS، ویندوز (CMD + PowerShell)، Docker، Kubernetes. کاتالوگ رمز اختیاری و OpenAPI/Postman در مخزن است (`docs/CRYPTO.md`، `docs/API_DOCS.md`) — همچنان API میزبانی‌شده نیست.
 
 ## امتحان / ادامه
 

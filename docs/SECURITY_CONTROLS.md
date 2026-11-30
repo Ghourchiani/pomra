@@ -18,6 +18,10 @@ Pomra is a **local testing CLI**. These controls reduce self-DoS / SSRF / inject
 | Credentials in URL | rejected |
 | Cloud metadata | `169.254.169.254` / metadata hosts blocked |
 | Private RFC1918 | blocked unless `--allow-private` |
+| Scheme lock | optional `--url-scheme https\|http\|any` |
+| Allow/deny/ignore lists | optional `pomra policy` / scan flags — see [`NETWORK.md`](NETWORK.md) |
+| TLS client | optional `--tls-insecure` / `--tls-ca` via `httpx` |
+| Panic / hard failure | CLI + scenario runners recover; worker panics → INCONCLUSIVE; live stimulus errors → INCONCLUSIVE (exit 3), not process death; top-level → exit 1 |
 | Loopback | allowed (local mock-sut / CI) |
 | Redirects | max 3 |
 | Response size | capped |

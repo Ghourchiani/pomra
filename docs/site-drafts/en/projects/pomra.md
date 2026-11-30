@@ -3,7 +3,7 @@ title: Pomra
 description: Local Evidence→Verdict CLI for payment webhooks — not a gateway. Optional-first. Intentional FAIL demos. Exit 0/1/2/3.
 lang: en
 permalink: /projects/pomra
-stack: ["Go", "Rust", "CLI", "Webhooks", "Docker"]
+stack: ["Go", "Rust", "CLI", "Webhooks", "Docker", "OpenAPI"]
 updatedDate: 2026-11-30
 ---
 
@@ -26,7 +26,12 @@ One binary on your machine. You run scenarios (forgery, replay, double-credit, a
 
 ## Platforms
 
-Linux and Windows (CMD + PowerShell build scripts), Docker image, and Kubernetes manifests under `deploy/`. Cross-build notes in `docs/PLATFORM.md`.
+Linux, **macOS** (Intel + Apple Silicon), Windows (CMD + PowerShell), Docker, and Kubernetes manifests under `deploy/`. See `docs/PLATFORM.md`.
+
+## Optional crypto & HTTP docs
+
+Plaintext webhooks are fine. Optional algs (HMAC / Ed25519 / RSA / AES-GCM) via `pomra crypto list` — `docs/CRYPTO.md`.  
+OpenAPI + Postman for webhook/witness contracts: `docs/API_DOCS.md` (CLI is not a hosted SaaS API).
 
 ## Honest limits
 

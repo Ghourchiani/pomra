@@ -73,3 +73,29 @@ func TestHexSig(t *testing.T) {
 		t.Fatal("odd")
 	}
 }
+
+func TestSchemeModeLock(t *testing.T) {
+	httpsOnly := DefaultURLPolicy()
+	httpsOnly.Scheme = SchemeHTTPS
+	if HTTPURL("https://example.com/x", httpsOnly) != nil {
+		t.Fatal("https ok under https lock")
+	}
+	if HTTPURL("http://example.com/x", httpsOnly) == nil {
+		t.Fatal("http must fail under https lock")
+	}
+	httpOnly := DefaultURLPolicy()
+	httpOnly.Scheme = SchemeHTTP
+	if HTTPURL("http://127.0.0.1/x", httpOnly) != nil {
+		t.Fatal("http ok under http lock")
+	}
+	if HTTPURL("https://example.com/x", httpOnly) == nil {
+		t.Fatal("https must fail under http lock")
+	}
+	m, err := ParseSchemeMode("tls")
+	if err != nil || m != SchemeHTTPS {
+		t.Fatalf("ParseSchemeMode tls: %v %q", err, m)
+	}
+	if _, err := ParseSchemeMode("ftp"); err == nil {
+		t.Fatal("ftp scheme mode must fail")
+	}
+}

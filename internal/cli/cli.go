@@ -7,10 +7,13 @@ import (
 	"strconv"
 
 	"github.com/BTF-Kabir-2020/pomra/internal/capability"
+	"github.com/BTF-Kabir-2020/pomra/internal/endpoints"
 	"github.com/BTF-Kabir-2020/pomra/internal/evidence"
 	"github.com/BTF-Kabir-2020/pomra/internal/explain"
 	pexport "github.com/BTF-Kabir-2020/pomra/internal/export"
+	"github.com/BTF-Kabir-2020/pomra/internal/httpx"
 	"github.com/BTF-Kabir-2020/pomra/internal/i18n"
+	"github.com/BTF-Kabir-2020/pomra/internal/netpolicy"
 	"github.com/BTF-Kabir-2020/pomra/internal/notify"
 	"github.com/BTF-Kabir-2020/pomra/internal/profile"
 	"github.com/BTF-Kabir-2020/pomra/internal/provider"
@@ -22,7 +25,17 @@ import (
 	"github.com/BTF-Kabir-2020/pomra/internal/witness"
 )
 
-func Main(args []string) int {
+func Main(args []string) (code int) {
+	defer func() {
+		if r := recover(); r != nil {
+			fmt.Fprintf(os.Stderr, "pomra: fatal internal panic recovered: %v\n", r)
+			code = 1
+		}
+	}()
+	return mainInner(args)
+}
+
+func mainInner(args []string) int {
 	lang := flagLang(args)
 	if len(args) < 1 {
 		printHelp(lang)
@@ -73,6 +86,14 @@ func Main(args []string) int {
 		return cmdEncrypt(args[1:])
 	case "decrypt":
 		return cmdDecrypt(args[1:])
+	case "policy":
+		return cmdPolicy(args[1:])
+	case "history":
+		return cmdHistory(args[1:])
+	case "report":
+		return cmdReport(args[1:])
+	case "diff":
+		return cmdDiff(args[1:])
 	case "scan":
 		return cmdScan(args[1:], lang)
 	case "demo":
@@ -108,7 +129,8 @@ func printHelp(lang string) {
 		fmt.Print(h)
 		return
 	}
-	fmt.Print(`Pomra — Payment webhook security testing CLI (v0.1)
+	fmt.Print(`Pomra — online payment security test tool (v0.1)
+Moves no money · not a gateway · catches fake/replay/double-credit tricks before launch.
 `)
 	fmt.Println(explain.OneSecond(lang))
 	fmt.Print(`
@@ -118,16 +140,29 @@ Nothing mandatory. Kafka/Redis/SQL/PSP/log/alert = opt-in.
   pomra init [--dir .] [--force]    # drop assertions + GitHub Action
   pomra wow | demo | scan …         # wow = demo with scoreboard
   pomra capabilities|providers|adapters|crypto list
+  pomra policy list|allow|deny|ignore|unlock|check …
+  pomra history [--limit N] | history clear
+  pomra report summarize --file report.json [--format text|md|json]
+  pomra diff --a baseline.json --b current.json
   pomra sign|verify [--provider … | --alg hmac-sha256|hmac-sha512|ed25519|rsa-sha256 …]
   pomra encrypt|decrypt --alg aes-256-gcm|none --key … --body …
 
-Optional: --format json|sarif|html · --config · --log · --alert-webhook · live URLs
-Crypto is opt-in — plaintext + no encryption is valid (docs/CRYPTO.md).
+Optional: --format · --config · --lock lab|prod · --suite-file · --log · live URLs
+  --url-scheme · --allow-host/--deny-host/--ignore-host · --policy-file
+  --tls-insecure · --tls-ca · --history-file · --allow-private
+  --targets-file · --targets-parallel · --unix-socket
+Crypto/policy/history/fleet/LB/suites are opt-in (docs/CRYPTO.md · NETWORK.md · ENDPOINTS.md · ORG.md).
 Exit: 0 PASS · 1 config · 2 FAIL · 3 INCONCLUSIVE
 `)
 }
 
-func emit(rep report.Report, format string, bus *notify.Bus) int {
+func emit(rep report.Report, format string, bus *notify.Bus) (code int) {
+	defer func() {
+		if r := recover(); r != nil {
+			fmt.Fprintf(os.Stderr, "pomra: emit panic recovered: %v\n", r)
+			code = 1
+		}
+	}()
 	if bus != nil {
 		for _, r := range rep.Results {
 			bus.Verdict(r.Assertion.Scenario, string(r.Overall.Code), r.Overall.ExitCode, r.Evidence.RunID)
@@ -183,11 +218,19 @@ func cmdDemo(args []string) int {
 	led8 := witness.NewLedger()
 	zp2 := evidence.Subject{Provider: "zarinpal", MerchantRef: "m1", PaymentRef: "pay_zp_ok", ExpectedAuthoritativeAmount: 10000, ExpectedAuthoritativeCurrency: "IRR"}
 	results = append(results, scenario.RunVerifyAPIInstrumented(scenario.VerifyAPIRequireVerify(zp2), led8, true, true))
-	return emit(report.Build(results), f["format"], bus)
+	rep := report.Build(results)
+	code := emit(rep, f["format"], bus)
+	recordHistory(f, "demo", "suite", string(rep.Overall.Code), code, "", "", "")
+	return code
 }
 
 func cmdScan(args []string, lang string) int {
 	f := parseFlags(args)
+	applyEnvOverrides(f)
+	if err := profile.ApplyLock(f, f["lock"]); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
 	prof, err := profile.LoadFile(f["config"])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -233,6 +276,9 @@ func cmdScan(args []string, lang string) int {
 	if prof.WitnessKind != "" && f["witness"] == "" {
 		f["witness"] = prof.WitnessKind
 	}
+	if prof.UnixSocket != "" && f["unix-socket"] == "" {
+		f["unix-socket"] = prof.UnixSocket
+	}
 	if err := prof.ValidateLive(); err != nil && prof.Mode == "live" {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
@@ -256,6 +302,10 @@ func cmdScan(args []string, lang string) int {
 	if bus != nil {
 		defer bus.Close()
 		bus.Info("scan_start", map[string]any{"scenario": f["scenario"]})
+	}
+
+	if path := f["suite-file"]; path != "" && path != "true" {
+		return cmdScanSuite(path, f, bus)
 	}
 
 	var a scenario.Assertion
@@ -320,7 +370,15 @@ func cmdScan(args []string, lang string) int {
 		led := witness.NewLedger()
 		doVerify := a.Scenario == "verify_api_ok"
 		res := scenario.RunVerifyAPIInstrumented(a, led, doVerify, true)
-		return emit(report.Build([]scenario.Result{res}), f["format"], bus)
+		rep := report.Build([]scenario.Result{res})
+		code := emit(rep, f["format"], bus)
+		recordHistory(f, "scan", a.Scenario, string(rep.Overall.Code), code, "", "", "")
+		return code
+	}
+
+	// Multi-domain / multi-IP / hybrid fleet (optional)
+	if f["targets-file"] != "" {
+		return cmdScanFleet(a, f, bus)
 	}
 
 	webhookURL := f["webhook-url"]
@@ -334,12 +392,27 @@ func cmdScan(args []string, lang string) int {
 			fmt.Fprintln(os.Stderr, i18n.Err(lang, "live_need_both"))
 			return 1
 		}
-		pol := validate.DefaultURLPolicy()
-		if f["allow-private"] == "true" {
-			pol.AllowPrivate = true
+		np, err := buildLivePolicy(f)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
 		}
-		if err := validate.HTTPURL(witnessURL, pol); err != nil {
+		pol := np.URLPolicy()
+		if d, err := checkTargetURL(witnessURL, np); err != nil {
 			fmt.Fprintf(os.Stderr, "witness-url: %v\n", err)
+			if d == netpolicy.Ignore {
+				recordHistory(f, "scan", a.Scenario, "INCONCLUSIVE", 3, webhookURL, witnessURL, "ignored")
+				return 3
+			}
+			return 1
+		}
+		httpClient, err := httpx.New(httpx.Options{
+			Insecure:   np.TLSInsecure,
+			CAFile:     np.TLSCAFile,
+			UnixSocket: unixSocketFlag(f),
+		})
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
 			return 1
 		}
 		var firer stimulus.Firer
@@ -358,11 +431,15 @@ func cmdScan(args []string, lang string) int {
 				fmt.Fprintln(os.Stderr, err)
 				return 1
 			}
-			if err := validate.HTTPURL(webhookURL, pol); err != nil {
+			if d, err := checkTargetURL(webhookURL, np); err != nil {
 				fmt.Fprintf(os.Stderr, "webhook-url: %v\n", err)
+				if d == netpolicy.Ignore {
+					recordHistory(f, "scan", a.Scenario, "INCONCLUSIVE", 3, webhookURL, witnessURL, "ignored")
+					return 3
+				}
 				return 1
 			}
-			firer = &stimulus.WebhookHTTP{URL: webhookURL, Secret: secret}
+			firer = &stimulus.WebhookHTTP{URL: webhookURL, Secret: secret, Client: httpClient}
 		case "api":
 			target := apiURL
 			if target == "" {
@@ -372,24 +449,33 @@ func cmdScan(args []string, lang string) int {
 				fmt.Fprintln(os.Stderr, "api stimulus needs --api-url")
 				return 1
 			}
-			if err := validate.HTTPURL(target, pol); err != nil {
+			if d, err := checkTargetURL(target, np); err != nil {
 				fmt.Fprintf(os.Stderr, "api-url: %v\n", err)
+				if d == netpolicy.Ignore {
+					recordHistory(f, "scan", a.Scenario, "INCONCLUSIVE", 3, target, witnessURL, "ignored")
+					return 3
+				}
 				return 1
 			}
-			firer = &stimulus.APIHTTP{URL: target, Method: defaultStr(f["api-method"], "POST")}
+			firer = &stimulus.APIHTTP{URL: target, Method: defaultStr(f["api-method"], "POST"), Client: httpClient}
 		case "kafka":
 			if kafkaPub == "" {
 				fmt.Fprintln(os.Stderr, "kafka stimulus needs --kafka-publish-url")
 				return 1
 			}
-			if err := validate.HTTPURL(kafkaPub, pol); err != nil {
+			if d, err := checkTargetURL(kafkaPub, np); err != nil {
 				fmt.Fprintf(os.Stderr, "kafka-publish-url: %v\n", err)
+				if d == netpolicy.Ignore {
+					recordHistory(f, "scan", a.Scenario, "INCONCLUSIVE", 3, kafkaPub, witnessURL, "ignored")
+					return 3
+				}
 				return 1
 			}
 			firer = &stimulus.KafkaPublish{
 				PublishURL: kafkaPub,
 				Topic:      defaultStr(f["kafka-topic"], "pomra.stimulus"),
 				KeyHeader:  defaultStr(f["payment-ref"], a.Subject.PaymentRef),
+				Client:     httpClient,
 			}
 		default:
 			fmt.Fprintf(os.Stderr, "unknown --stimulus %q (webhook|api|kafka)\n", stimKind)
@@ -402,9 +488,9 @@ func cmdScan(args []string, lang string) int {
 		var adap witness.Adapter
 		switch defaultStr(f["witness"], "http_json") {
 		case "http_json", "":
-			adap = witness.HTTPJSONBridge{Inner: &witness.HTTPJSON{BaseURL: witnessURL, URLPolicy: pol}}
+			adap = witness.HTTPJSONBridge{Inner: &witness.HTTPJSON{BaseURL: witnessURL, URLPolicy: pol, Client: httpClient}}
 		case "grpc":
-			adap = witness.GRPCBridge{Inner: &witness.GRPCJSON{Endpoint: witnessURL}}
+			adap = witness.GRPCBridge{Inner: &witness.GRPCJSON{Endpoint: witnessURL, Client: httpClient}}
 		default:
 			fmt.Fprintf(os.Stderr, "unknown --witness %q (http_json|grpc)\n", f["witness"])
 			return 1
@@ -414,14 +500,21 @@ func cmdScan(args []string, lang string) int {
 		})
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "live scan: %v\n", err)
+			recordHistory(f, "scan", a.Scenario, "ERROR", 1, webhookURL, witnessURL, err.Error())
 			return 1
 		}
-		return emit(report.Build([]scenario.Result{res}), f["format"], bus)
+		rep := report.Build([]scenario.Result{res})
+		code := emit(rep, f["format"], bus)
+		recordHistory(f, "scan", a.Scenario, string(rep.Overall.Code), code, webhookURL, witnessURL, "")
+		return code
 	}
 
 	led := witness.NewLedger()
 	res := scenario.RunInstrumented(a, led)
-	return emit(report.Build([]scenario.Result{res}), f["format"], bus)
+	rep := report.Build([]scenario.Result{res})
+	code := emit(rep, f["format"], bus)
+	recordHistory(f, "scan", a.Scenario, string(rep.Overall.Code), code, "", "", "instrumented")
+	return code
 }
 
 func cmdSign(args []string) int {
@@ -549,9 +642,42 @@ func parseFlags(args []string) map[string]string {
 	return out
 }
 
+// applyEnvOverrides fills empty flags from POMRA_* env (flags always win).
+func applyEnvOverrides(f map[string]string) {
+	set := func(flag, env string) {
+		if f[flag] != "" {
+			return
+		}
+		if v := os.Getenv(env); v != "" {
+			f[flag] = v
+		}
+	}
+	set("webhook-url", endpoints.EnvWebhookURL)
+	set("witness-url", endpoints.EnvWitnessURL)
+	set("api-url", endpoints.EnvAPIURL)
+	set("kafka-publish-url", endpoints.EnvKafkaPublishURL)
+	set("kafka-topic", endpoints.EnvKafkaTopic)
+	set("secret", endpoints.EnvSecret)
+	set("unix-socket", endpoints.EnvUnixSocket)
+	set("policy-file", endpoints.EnvPolicyFile)
+	set("history-file", endpoints.EnvHistoryFile)
+	if f["allow-private"] == "" && os.Getenv(endpoints.EnvAllowPrivate) != "" {
+		f["allow-private"] = os.Getenv(endpoints.EnvAllowPrivate)
+	}
+}
+
 func defaultStr(v, d string) string {
 	if v == "" {
 		return d
 	}
 	return v
 }
+
+func unixSocketFlag(f map[string]string) string {
+	v := f["unix-socket"]
+	if v == "" || v == "true" {
+		return ""
+	}
+	return v
+}
+

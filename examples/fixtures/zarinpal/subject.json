@@ -1,0 +1,7 @@
+{
+  "provider": "zarinpal",
+  "merchant_ref": "merchant_1",
+  "payment_ref": "pay_zp_fixture",
+  "expected_authoritative_amount": 10000,
+  "expected_authoritative_currency": "IRR"
+}

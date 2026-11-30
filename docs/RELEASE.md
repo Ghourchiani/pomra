@@ -7,6 +7,8 @@ Ship the **CLI binary** first. Do **not** block on npm/PyPI/Homebrew.
 ## 0. Preflight (local)
 ```bash
 make test && make build
+make rest-test                          # OpenAPI + mock-sut HTTP
+make sim                                # realistic gate (required before upload)
 ./bin/pomra doctor | grep 'planned: 0'
 ./bin/pomra wow; test $? -eq 2
 CROSS=1 bash scripts/build.sh
@@ -14,7 +16,7 @@ python3 scripts/render_launch_pack.py   # if media changed
 ```
 
 ## 1. GitHub repo (once)
-1. Create public repo matching `go.mod` path (`github.com/BTF-Kabir-2020/pomra`) or update module path.
+1. Create public repo `BTF-Kabir-2020/pomra` (matches `go.mod`). Do **not** push `backup/paytruth-history`.
 2. Push `master` / tag later.
 3. **Settings → General → Social preview** → upload `docs/media/social/github-social.jpg` (1280×640).
 4. About: paste description from `docs/media/COPY_PACK.md` §C · topics: `payment-security` `webhooks` `cli` `golang` `oss`.

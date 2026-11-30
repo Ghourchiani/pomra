@@ -3,7 +3,7 @@ title: پومرا (Pomra)
 description: "CLI محلی Evidence→Verdict برای وب‌هوک پرداخت — درگاه نیست. اختیاری‌محور. دموی FAIL عمدی. خروج ۰/۱/۲/۳."
 lang: fa
 permalink: /fa/projects/pomra
-stack: ["Go", "Rust", "CLI", "Webhooks", "Docker"]
+stack: ["Go", "Rust", "CLI", "Webhooks", "Docker", "OpenAPI"]
 updatedDate: 2026-11-30
 ---
 
@@ -26,7 +26,12 @@ Pomra یک **CLI محلی** است که هرج‌ومرج وب‌هوک پردا
 
 ## پلتفرم‌ها
 
-لینوکس و ویندوز (اسکریپت CMD + PowerShell)، ایمیج Docker، و مانیفست Kubernetes در `deploy/`. جزئیات: `docs/PLATFORM.md` / `docs/fa/PLATFORM.md`.
+لینوکس، **macOS** (Intel + Apple Silicon)، ویندوز (CMD + PowerShell)، Docker، و مانیفست Kubernetes در `deploy/`. جزئیات: `docs/PLATFORM.md` / `docs/fa/PLATFORM.md`.
+
+## رمز اختیاری و مستندات HTTP
+
+وب‌هوک plaintext معتبر است. الگوریتم‌های اختیاری: `pomra crypto list` — `docs/CRYPTO.md` / `docs/fa/CRYPTO.md`.  
+OpenAPI + Postman برای قرارداد وب‌هوک/شاهد: `docs/API_DOCS.md` (Pomra سرویس SaaS نیست).
 
 ## محدودیت‌های صادقانه
 

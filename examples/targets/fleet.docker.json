@@ -1,0 +1,18 @@
+{
+  "targets": [
+    {
+      "id": "sut-a",
+      "webhook_url": "http://mock-sut-a:17913/pomra/webhook",
+      "witness_url": "http://mock-sut-a:17913/pomra/state",
+      "secret": "test-secret",
+      "allow_private": true
+    },
+    {
+      "id": "sut-b",
+      "webhook_url": "http://mock-sut-b:17913/pomra/webhook",
+      "witness_url": "http://mock-sut-b:17913/pomra/state",
+      "secret": "test-secret",
+      "allow_private": true
+    }
+  ]
+}

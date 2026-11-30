@@ -14,7 +14,7 @@ COLL="$ROOT/docs/postman/Pomra.mock-sut.postman_collection.json"
 [[ -f "$COLL" ]] && ok "postman collection present" || bad "missing postman"
 # minimal YAML sanity
 grep -q 'openapi: 3' "$OPENAPI" && ok "openapi 3.x" || bad "openapi header"
-grep -q '/webhook' "$OPENAPI" && grep -q '/state' "$OPENAPI" && ok "paths webhook+state" || bad "openapi paths"
+grep -q '/pomra/webhook' "$OPENAPI" && grep -q '/pomra/state' "$OPENAPI" && ok "paths webhook+state" || bad "openapi paths"
 
 PORT="$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')"
 BASE="http://127.0.0.1:${PORT}"
@@ -28,14 +28,14 @@ trap cleanup EXIT
 
 up=0
 for i in $(seq 1 40); do
-  if curl -sf "$BASE/state" >/dev/null; then up=1; break; fi
+  if curl -sf "$BASE/pomra/state" >/dev/null; then up=1; break; fi
   sleep 0.25
 done
 [[ "$up" -eq 1 ]] && ok "mock up :$PORT" || bad "mock down"
 
 # empty witness
-code=$(curl -s -o /tmp/pomra-rest-state0.json -w '%{http_code}' "$BASE/state?payment_ref=$REF")
-[[ "$code" == "200" ]] && ok "GET /state 200" || bad "GET /state $code"
+code=$(curl -s -o /tmp/pomra-rest-state0.json -w '%{http_code}' "$BASE/pomra/state?payment_ref=$REF")
+[[ "$code" == "200" ]] && ok "GET /pomra/state 200" || bad "GET /pomra/state $code"
 python3 - <<PY
 import json
 j=json.load(open("/tmp/pomra-rest-state0.json"))
@@ -50,14 +50,14 @@ TS=$(date +%s)
 MSG="${TS}.${BODY}"
 SIG=$(MSG="$MSG" SECRET="$SECRET" python3 -c 'import hmac,hashlib,os;print(hmac.new(os.environ["SECRET"].encode(),os.environ["MSG"].encode(),hashlib.sha256).hexdigest())')
 code=$(curl -s -o /tmp/pomra-rest-wh.txt -w '%{http_code}' \
-  -X POST "$BASE/webhook" \
+  -X POST "$BASE/pomra/webhook" \
   -H "Content-Type: application/json" \
   -H "X-Timestamp: $TS" \
   -H "X-Signature: $SIG" \
   --data "$BODY")
-[[ "$code" == "200" ]] && ok "POST /webhook signed 200" || bad "POST /webhook $code $(cat /tmp/pomra-rest-wh.txt)"
+[[ "$code" == "200" ]] && ok "POST /pomra/webhook signed 200" || bad "POST /pomra/webhook $code $(cat /tmp/pomra-rest-wh.txt)"
 
-code=$(curl -s -o /tmp/pomra-rest-state1.json -w '%{http_code}' "$BASE/state?payment_ref=$REF")
+code=$(curl -s -o /tmp/pomra-rest-state1.json -w '%{http_code}' "$BASE/pomra/state?payment_ref=$REF")
 python3 - <<PY
 import json
 j=json.load(open("/tmp/pomra-rest-state1.json"))
@@ -69,7 +69,7 @@ ok "witness after credit"
 
 # bad sig
 code=$(curl -s -o /tmp/pomra-rest-bad.txt -w '%{http_code}' \
-  -X POST "$BASE/webhook" \
+  -X POST "$BASE/pomra/webhook" \
   -H "Content-Type: application/json" \
   -H "X-Timestamp: $TS" \
   -H "X-Signature: deadbeef" \

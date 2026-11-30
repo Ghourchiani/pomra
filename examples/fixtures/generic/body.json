@@ -1,0 +1,8 @@
+{
+  "id": "evt_fixture_1",
+  "payment_ref": "pay_fixture_1",
+  "merchant_ref": "merchant_1",
+  "provider": "generic",
+  "amount": 10000,
+  "currency": "IRR"
+}

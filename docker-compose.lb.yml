@@ -1,0 +1,44 @@
+# Optional load balancer in front of two mock backends.
+# VIP: http://127.0.0.1:17914/pomra/{webhook,state}
+#   docker compose -f docker-compose.lb.yml up --build
+services:
+  mock-sut-a:
+    image: golang:1.22-bookworm
+    working_dir: /src
+    volumes: ["./:/src"]
+    command: ["go", "run", "./examples/mock-sut", "-addr", ":17913", "-secret", "test-secret"]
+
+  mock-sut-b:
+    image: golang:1.22-bookworm
+    working_dir: /src
+    volumes: ["./:/src"]
+    command: ["go", "run", "./examples/mock-sut", "-addr", ":17913", "-secret", "test-secret", "-buggy"]
+
+  pomra-lb:
+    image: nginx:1.27-alpine
+    depends_on: [mock-sut-a, mock-sut-b]
+    volumes:
+      - ./deploy/lb/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${POMRA_LB_PORT:-17914}:17914"
+
+  pomra:
+    build: .
+    depends_on: [pomra-lb]
+    environment:
+      - POMRA_ALLOW_PRIVATE=1
+    entrypoint: ["pomra"]
+    command:
+      - scan
+      - --scenario
+      - duplicate_initial
+      - --webhook-url
+      - http://pomra-lb:17914/pomra/webhook
+      - --witness-url
+      - http://pomra-lb:17914/pomra/state
+      - --secret
+      - test-secret
+      - --allow-private
+      - true
+      - --format
+      - json

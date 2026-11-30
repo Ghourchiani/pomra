@@ -22,7 +22,15 @@ type LiveOptions struct {
 }
 
 // RunLive fires stimulus then observes via Witness adapter (http_json/grpc/sql/…).
-func RunLive(a Assertion, opt LiveOptions) (Result, error) {
+// Hard stimulus/witness failures become INCONCLUSIVE Results (nil error) — never a process crash.
+// Config mistakes (nil witness / missing stimulus) still return error → CLI exit 1.
+func RunLive(a Assertion, opt LiveOptions) (res Result, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			res = InconclusiveOf(a, "engine", fmt.Sprintf("internal panic recovered: %v", r))
+			err = nil
+		}
+	}()
 	a.Normalize()
 	if opt.Witness == nil {
 		return Result{}, fmt.Errorf("witness adapter required")
@@ -76,9 +84,15 @@ func RunLive(a Assertion, opt LiveOptions) (Result, error) {
 		body, _ = json.Marshal(payload)
 	}
 
-	del, err := firer.Fire(body, a.Stimulus.Forged, a.Stimulus.Repeat, a.Stimulus.Workers)
-	if err != nil {
-		return Result{}, err
+	del, fireErr := firer.Fire(body, a.Stimulus.Forged, a.Stimulus.Repeat, a.Stimulus.Workers)
+	if fireErr != nil {
+		item := verdict.Item{ID: "stimulus", Code: verdict.Inconclusive, Message: fmt.Sprintf("stimulus failed: %v", fireErr)}
+		ev := evidence.Bundle{
+			Schema: evidence.Schema, RunID: uuid.NewString(), ScenarioID: a.Scenario, Subject: a.Subject,
+			Caps: opt.Witness.Caps(), Baseline: baseline, After: baseline,
+			Stimulus: evidence.StimulusSummary{Forged: a.Stimulus.Forged, Workers: a.Stimulus.Workers},
+		}
+		return Result{Assertion: a, Evidence: ev, Verdicts: []verdict.Item{item}, Overall: verdict.Combine([]verdict.Item{item})}, nil
 	}
 
 	after := pollWitness(opt.Witness, a.Subject, obs)

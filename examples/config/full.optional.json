@@ -14,6 +14,7 @@
   "witness_kind": "http_json",
   "secret": "",
   "assertion_file": "",
+  "unix_socket": "",
   "notify": {
     "enabled": false,
     "min_level": "info",
@@ -23,5 +24,5 @@
     "alert_on_fail": true,
     "alert_on_inconclusive": false
   },
-  "_comment": "Every field optional. Empty/omit = safe offline defaults. Kafka/Redis/gRPC never required — enable via stimulus_kind/witness_kind when you opt in."
+  "_comment": "Every field optional. Empty/omit = safe offline defaults. Lab URLs often http://127.0.0.1:17913/pomra/* — see docs/ENDPOINTS.md. Kafka/Redis/gRPC never required."
 }

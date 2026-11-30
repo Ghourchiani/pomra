@@ -30,3 +30,7 @@ Community / non-security help: [`docs/SUPPORT.md`](docs/SUPPORT.md).
 
 ## Secrets hygiene
 Never commit real `whsec_` / PSP keys. Use fixtures + `--allow-weak-secret` only in tests. Rotate anything pasted into shell history.
+
+## Optional crypto surface
+Signing/encryption algs (`--alg`, `encrypt`/`decrypt`) are **opt-in** — plaintext is valid.  
+Never use `--allow-weak-key` outside local demos. Details: [`docs/CRYPTO.md`](docs/CRYPTO.md).

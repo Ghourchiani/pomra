@@ -11,29 +11,31 @@ import (
 
 func OneSecond(lang string) string {
 	if i18n.Normalize(lang) == "fa" {
-		return "Pomra = CLI تست امنیت وب‌هوک پرداخت (درگاه نیست · SaaS نیست · کافکا اجباری نیست)."
+		return "Pomra = تست امنیت پرداخت آنلاین (پول جابه‌جا نمی‌کند · درگاه نیست · می‌گوید سیستم با پیام تقلبی/دوباره‌زدن گول می‌خورد یا نه)."
 	}
-	return "Pomra = Payment webhook security testing CLI (not a gateway · not SaaS · nothing mandatory)."
+	return "Pomra = online payment security test tool (moves no money · not a gateway · checks if fake/replay/double-credit tricks fool your system)."
 }
 
 func ThreeSeconds(lang string) string {
 	if i18n.Normalize(lang) == "fa" {
 		return strings.TrimSpace(`
-ثانیه ۱: ابزار تست امنیت callback/webhook پرداخت.
+ثانیه ۱: ابزار تست امنیت پرداخت — نه بانک، نه درگاه، نه صندوق فروش.
 ثانیه ۳:
-  • ادمین: pomra doctor — ببین چه چیزهایی خاموش/روشن‌اند
-  • دولوپر: pomra demo | scan — بدون زیرساخت
-  • کاربر فروشگاه: هیچ تغییری حس نمی‌کند (فقط CI/استیجینگ)
-  • لاگ/آلارم/SARIF/درگاه‌ها: همه اختیاری و قابل کاستومایز
+  • ساده: قبل از لانچ ببین سوراخ داری یا نه (سبز / قرمز / نامشخص)
+  • ادمین: pomra doctor — چه چیزهایی خاموش/روشن‌اند
+  • دولوپر: pomra demo | scan | wow — بدون زیرساخت اجباری
+  • خریدار فروشگاه: هیچ تغییری حس نمی‌کند (فقط CI/استیجینگ)
+  • لاگ/آلارم/درگاه‌ها/کافکا: همه اختیاری
 `)
 	}
 	return strings.TrimSpace(`
-Second 1: security testing CLI for payment webhooks/callbacks.
+Second 1: payment security test tool — not a bank, gateway, or checkout app.
 Second 3:
+  • Plain: catch holes before launch (pass / fail / inconclusive)
   • Admin:  pomra doctor — see what is on/off
-  • Dev:    pomra demo | scan — zero infra required
-  • Shopper: unaffected (runs in CI/staging, not checkout)
-  • Logs/alerts/SARIF/gateways: all optional & customizable
+  • Dev:    pomra demo | scan | wow — zero mandatory infra
+  • Shopper: unaffected (CI/staging only, not checkout)
+  • Logs/alerts/gateways/Kafka: all optional
 `)
 }
 

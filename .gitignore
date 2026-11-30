@@ -1,31 +1,68 @@
 bin/
 dist/
+out/
+tmp/
 *.exe
+*.test
+*.out
+
+# Secrets / local env (keep example only)
 .env
 .env.*
 !.env.example
+secrets/
+*.pem
+*.key
+!docs/**/*.md
+
+# Logs / OS / editors
 *.log
 .DS_Store
 .idea/
 .vscode/
+*.swp
 
 # Go
 coverage.out
+coverage.html
 vendor/
 
 # Rust
+target/
 crates/*/target/
+**/Cargo.lock.bak
 
 # Python
 __pycache__/
 .pytest_cache/
 .venv/
+venv/
 packs/*/.venv/
 *.pyc
+*.egg-info/
+sdk/python/*.egg-info/
+
+# Node (if any local)
+node_modules/
+
+# Backups / archives — NEVER publish
+backup/
+backups/
+*.tgz
+*.tar.gz
+*.zip
+!docs/media/**/*.zip
+
+# Local history / policy dumps
+.pomra/
+**/history.jsonl
+**/policy.json
 
 # Media build cache (keep MP4/JPG/SVG; drop frame dumps)
 docs/media/video/frames/
 
-# Python packaging residue
-*.egg-info/
-sdk/python/*.egg-info/
+# Newman / sim scratch
+/tmp/
+pomra-report.json
+pomra-card.md
+pomra-score.html

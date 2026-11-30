@@ -1,6 +1,7 @@
 package scenario
 
 import (
+	"fmt"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -18,7 +19,8 @@ type Result struct {
 	Overall   verdict.Overall   `json:"overall"`
 }
 
-func RunInstrumented(a Assertion, led *witness.Ledger) Result {
+func RunInstrumented(a Assertion, led *witness.Ledger) (res Result) {
+	defer recoverResult(a, &res)
 	a.Normalize()
 	if a.Expectation.RequireCompletion == false && a.Scenario != "" {
 		// leave as-is
@@ -62,7 +64,8 @@ func RunInstrumented(a Assertion, led *witness.Ledger) Result {
 	if baseline.CreditCount != a.Precondition.ExistingCreditCount {
 		items = append(items, verdict.Item{ID: "precondition", Code: verdict.Inconclusive, Message: "existing_credit_count mismatch"})
 		ev := led.Collect(uuid.NewString(), a.Scenario, a.Subject, baseline, baseline, evidence.StimulusSummary{})
-		return Result{Assertion: a, Evidence: ev, Verdicts: items, Overall: verdict.Combine(items)}
+		res = Result{Assertion: a, Evidence: ev, Verdicts: items, Overall: verdict.Combine(items)}
+		return res
 	}
 
 	amount := a.Subject.ExpectedAuthoritativeAmount
@@ -80,6 +83,7 @@ func RunInstrumented(a Assertion, led *witness.Ledger) Result {
 	var inFlight int32
 	var maxInFlight int32
 	var overlap uint32
+	var workerPanic atomic.Value // string
 	total := a.Stimulus.Repeat * a.Stimulus.Workers
 	var wg sync.WaitGroup
 	for r := 0; r < a.Stimulus.Repeat; r++ {
@@ -87,6 +91,11 @@ func RunInstrumented(a Assertion, led *witness.Ledger) Result {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
+				defer func() {
+					if r := recover(); r != nil {
+						workerPanic.Store(fmt.Sprintf("%v", r))
+					}
+				}()
 				cur := atomic.AddInt32(&inFlight, 1)
 				for {
 					old := atomic.LoadInt32(&maxInFlight)
@@ -106,6 +115,11 @@ func RunInstrumented(a Assertion, led *witness.Ledger) Result {
 		}
 	}
 	wg.Wait()
+
+	if msg, ok := workerPanic.Load().(string); ok && msg != "" {
+		res = InconclusiveOf(a, "engine", "worker panic recovered: "+msg)
+		return res
+	}
 
 	stim := evidence.StimulusSummary{
 		RequestsSent:    total,
@@ -135,7 +149,8 @@ func RunInstrumented(a Assertion, led *witness.Ledger) Result {
 		exp.ExpectedAmount = 10000
 	}
 	items = append(items, verdict.EvaluateMoney(ev, exp))
-	return Result{Assertion: a, Evidence: ev, Verdicts: items, Overall: verdict.Combine(items)}
+	res = Result{Assertion: a, Evidence: ev, Verdicts: items, Overall: verdict.Combine(items)}
+	return res
 }
 
 func waitStable(led *witness.Ledger, s evidence.Subject, intervalMS, maxWaitMS, need int) evidence.Snapshot {

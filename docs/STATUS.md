@@ -1,6 +1,6 @@
 # Pomra — Project Status (source of truth)
 
-Last updated: 2026-11-30 (release-ready)
+Last updated: 2026-11-30 (completeness sync — docs EN/FA + crypto/API gates)
 Backup: `/root/backups/pomra-pre-impl-20261130T055944Z.tgz`  
 Git: local repo on `master`
 
@@ -28,6 +28,17 @@ Not a payment gateway. Not a job queue. Not hosted SaaS.
 | Live `scan` webhook + `http_json` | yes | yes (Go e2e) | yes |
 | Evidence + Derived deltas | yes | yes | yes |
 | Verdict + exit 0/1/2/3 | yes | yes | yes |
+| Panic / hard-error containment | yes | `internal/safe` + runner/CLI recover tests | yes |
+| Multi-domain/IP fleet scan + K8s/Docker parallel | yes | `--targets-file` · `job-scan-fleet*.yaml` · `docker-compose.fleet.yml` | yes (opt-in) |
+| Quiet lab ports/paths + full endpoint override | yes | default `:17913` `/pomra/*` · `docs/ENDPOINTS.md` | yes |
+| Optional load balancer lab | yes | `docker-compose.lb.yml` · `deploy/lb/nginx.conf` | yes (opt-in) |
+| Unix socket live dial | yes | `--unix-socket` / `POMRA_UNIX_SOCKET` | yes (opt-in) |
+| Compliance card `report summarize` | yes | text/md/json | yes (opt-in) |
+| Report `diff` regression | yes | `pomra diff --a/--b` | yes (opt-in) |
+| Named assertion suites | yes | `--suite-file` · `pomra.suite.v0.1` | yes (opt-in) |
+| Locks lab/prod | yes | `--lock lab\|prod` | yes (opt-in) |
+| CI templates GH/GitLab/Jenkins | yes | `pomra init` · `examples/ci/` | yes (opt-in) |
+| PSP fixture packs (not Complete) | yes | `examples/fixtures/` | yes (opt-in) |
 | Scenarios forged/replay/dup/concurrent/amount | yes | yes | yes |
 | Witness instrumentation | yes | yes | yes |
 | Witness http_json | yes | yes | yes |
@@ -70,6 +81,8 @@ Not a payment gateway. Not a job queue. Not hosted SaaS.
 | Issue/PR templates · CoC | yes | files | yes |
 | Optional crypto algs (none/HMAC/Ed25519/RSA/AES-GCM) | yes | `internal/cryptoalg` + CLI | yes (opt-in; plaintext OK) |
 | OpenAPI 3 + Postman collection + REST contract tests | yes | `docs/openapi` · `docs/postman` · `make rest-test` | yes |
+| Net policy (allow/deny/ignore/unlock + scheme + TLS) | yes | `pomra policy` · `--url-scheme` · `docs/NETWORK.md` | yes (opt-in) |
+| Scan/demo history JSONL | yes | `pomra history` · `--history-file` | yes (opt-in) |
 | Upload/release human guide | yes | `docs/UPLOAD_GUIDE.md` | yes |
 | CHANGELOG v0.1.0 | yes | `CHANGELOG.md` | yes |
 | npm / PyPI / crates.io publish | deferred | local sdk/ | not a v0.1 blocker |

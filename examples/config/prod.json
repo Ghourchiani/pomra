@@ -1,0 +1,7 @@
+{
+  "name": "prod",
+  "mode": "offline",
+  "provider": "generic",
+  "format": "json",
+  "_comment": "Use with: pomra scan --lock prod --config examples/config/prod.json …  Forces https, forbids tls-insecure / weak secrets / allow-private."
+}

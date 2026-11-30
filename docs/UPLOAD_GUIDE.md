@@ -21,17 +21,15 @@ make test && make build
 
 بخوان: [`PREFLIGHT_AUDIT.md`](PREFLIGHT_AUDIT.md)
 
-1. **هیستوری PayTruth را push نکن.** شاخهٔ `legacy-paytruth-history` فقط بکاپ لوکال است — remote نکن.  
-2. مسیر قفل: `github.com/BTF-Kabir-2020/pomra` (هم‌تراز با اکانت GitHub).  
+1. **هیستوری PayTruth را push نکن.** شاخهٔ `backup/paytruth-history` فقط بکاپ لوکال است — remote نکن.  
+2. مسیر قفل: `github.com/BTF-Kabir-2020/pomra` (هم‌تراز با اکانت و `go.mod`).  
 3. README را به `docs/launch/HIRING_*` لینک نده.  
-4. قبل از آپلود: `make sim` باید `SIMULATION_OK` بدهد (نه فقط `make test`).  
+4. قبل از آپلود: `make test && make rest-test && make sim` باید سبز باشند.  
 5. عادت «ریلیز → شرم → دیلیت ریپو» را کنار بگذار.
 
 ## B. ساخت ریپوی GitHub
 
-1. در GitHub یک ریپوی **Public** بساز (یا اول Private برای ۲۴ ساعت تست).
-   - ترجیح: `pomra-cli/pomra` تا با `go.mod` یکی باشد  
-   - یا زیر `BTF-Kabir-2020/pomra` — **قبل از push** `go.mod` را عوض کن.
+1. در GitHub ریپوی **`BTF-Kabir-2020/pomra`** بساز (یا اول Private برای ۲۴ ساعت تست). مسیر ماژول از قبل قفل است — عوض نکن.
 2. Description (About):
    ```
    Local Evidence→Verdict CLI for payment webhooks. Not a gateway. Optional-first. We ship FAIL demos on purpose.
