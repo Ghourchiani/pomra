@@ -1,0 +1,13 @@
+{
+  "schema": "pomra.golden.hmac.v1",
+  "vectors": [
+    {
+      "id": "generic_basic",
+      "secret": "whsec_test",
+      "body": "{\"id\":\"evt_1\",\"type\":\"payment.captured\"}",
+      "ts": 1700000000,
+      "canonical": "1700000000.{\"id\":\"evt_1\",\"type\":\"payment.captured\"}",
+      "hex_hmac_sha256": "8cc1e9af160811520017eda44657d256ea1280a56bb45a499fe7f2c55b3a3171"
+    }
+  ]
+}

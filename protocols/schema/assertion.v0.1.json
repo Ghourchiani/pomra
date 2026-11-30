@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pomra.assertion.v0.1",
+  "type": "object",
+  "required": ["schema", "scenario", "subject", "precondition", "expectation"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "pomra.assertion.v0.1" },
+    "scenario": {
+      "enum": [
+        "forged",
+        "replay_after_success",
+        "duplicate_initial",
+        "concurrent",
+        "amount_tamper",
+        "verify_api_skip",
+        "verify_api_ok",
+        "owasp_missing_sig",
+        "owasp_replay",
+        "owasp_idempotency",
+        "owasp_amount"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "required": ["provider", "merchant_ref", "payment_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "merchant_ref": { "type": "string", "pattern": "^[A-Za-z0-9_.:@/-]{1,128}$" },
+        "payment_ref": { "type": "string", "pattern": "^[A-Za-z0-9_.:@/-]{1,128}$" },
+        "account_ref": { "type": "string", "pattern": "^[A-Za-z0-9_.:@/-]{1,128}$" },
+        "event_id": { "type": "string", "pattern": "^[A-Za-z0-9_.:@/-]{1,128}$" },
+        "expected_authoritative_amount": { "type": "integer", "minimum": 0 },
+        "expected_authoritative_currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    },
+    "precondition": {
+      "type": "object",
+      "required": ["payment_state", "existing_credit_count"],
+      "additionalProperties": false,
+      "properties": {
+        "payment_state": { "enum": ["pending", "credited"] },
+        "existing_credit_count": { "type": "integer", "minimum": 0, "maximum": 10000 }
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "required": ["expected_delta_credit_count"],
+      "additionalProperties": false,
+      "properties": {
+        "expected_delta_credit_count": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "forbid_success_status": { "type": "boolean" },
+        "require_success_status": { "type": "boolean" },
+        "require_completion": { "type": "boolean", "default": true },
+        "amount_check": { "type": "boolean" }
+      },
+      "not": {
+        "properties": {
+          "forbid_success_status": { "const": true },
+          "require_success_status": { "const": true }
+        },
+        "required": ["forbid_success_status", "require_success_status"]
+      }
+    },
+    "stimulus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repeat": { "type": "integer", "minimum": 1, "maximum": 500, "default": 1 },
+        "workers": { "type": "integer", "minimum": 1, "maximum": 256, "default": 1 },
+        "forged": { "type": "boolean" },
+        "tamper_amount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "observe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "poll_interval_ms": { "type": "integer", "minimum": 1, "maximum": 60000, "default": 50 },
+        "max_wait_ms": { "type": "integer", "minimum": 1, "maximum": 120000, "default": 2000 },
+        "stable_required_reads": { "type": "integer", "minimum": 1, "maximum": 50, "default": 2 }
+      }
+    },
+    "behavior": { "type": "string" }
+  }
+}

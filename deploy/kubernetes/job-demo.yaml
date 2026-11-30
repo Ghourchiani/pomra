@@ -1,0 +1,25 @@
+# One-shot Job: run Pomra wow/demo inside the cluster (exit 2 expected = intentional FAIL demo).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pomra-demo
+  namespace: pomra
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+        - name: pomra
+          image: pomra:local
+          imagePullPolicy: IfNotPresent
+          args: ["wow", "--format", "json"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

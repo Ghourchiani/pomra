@@ -1,0 +1,10 @@
+README.md
+pyproject.toml
+pomra/__init__.py
+pomra/authoring.py
+pomra/test_authoring.py
+pomra.egg-info/PKG-INFO
+pomra.egg-info/SOURCES.txt
+pomra.egg-info/dependency_links.txt
+pomra.egg-info/requires.txt
+pomra.egg-info/top_level.txt

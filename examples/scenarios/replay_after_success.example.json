@@ -1,0 +1,29 @@
+{
+  "schema": "pomra.assertion.v0.1",
+  "scenario": "replay_after_success",
+  "subject": {
+    "provider": "generic",
+    "merchant_ref": "merchant_1",
+    "payment_ref": "pay_4004",
+    "expected_authoritative_amount": 10000,
+    "expected_authoritative_currency": "IRR"
+  },
+  "precondition": {
+    "payment_state": "credited",
+    "existing_credit_count": 1
+  },
+  "expectation": {
+    "expected_delta_credit_count": 0,
+    "require_completion": true
+  },
+  "stimulus": {
+    "repeat": 3,
+    "workers": 1,
+    "forged": false
+  },
+  "observe": {
+    "poll_interval_ms": 50,
+    "max_wait_ms": 2000,
+    "stable_required_reads": 2
+  }
+}

@@ -1,0 +1,42 @@
+name: Bug report
+description: Something broken in Pomra (CLI, adapters, docs)
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Redact secrets. Missing evidence should stay INCONCLUSIVE (exit 3), never silent PASS.
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: "v0.1.0 or git sha"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact command (secrets redacted)
+      placeholder: "pomra scan --scenario forged --secret REDACTED …"
+    validations:
+      required: true
+  - type: dropdown
+    id: exit
+    attributes:
+      label: Exit code
+      options: ["0", "1", "2", "3", "other / crash"]
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: ["Linux", "Windows", "macOS", "Docker", "Kubernetes", "other"]
+    validations:
+      required: true

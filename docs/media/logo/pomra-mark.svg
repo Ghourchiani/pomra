@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Pomra">
+  <rect width="128" height="128" fill="#0b0f0e"/>
+  <rect x="8" y="8" width="112" height="112" fill="none" stroke="#1c2a24" stroke-width="2"/>
+  <text x="64" y="78" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="42" font-weight="700" fill="#e8f0ec">P</text>
+  <rect x="44" y="92" width="40" height="4" fill="#3dd68c"/>
+</svg>

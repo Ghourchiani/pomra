@@ -1,0 +1,28 @@
+# Copy to .github/workflows/pomra.yml — optional CI wow hook.
+name: pomra
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+jobs:
+  payment-truth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Build & scoreboard
+        run: |
+          go test ./...
+          go build -o bin/pomra ./cmd/pomra
+          ./bin/pomra demo --format html > pomra-score.html || true
+          ./bin/pomra demo 2> scoreboard.txt || true
+          cat scoreboard.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pomra-score
+          path: |
+            pomra-score.html
+            scoreboard.txt

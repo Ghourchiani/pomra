@@ -1,0 +1,70 @@
+# Tag v0.1.0 → GitHub Release with multi-OS binaries + SHA256SUMS.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build (e.g. v0.1.0) — dispatch only; prefer git tag push"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Test
+        run: go test ./...
+
+      - name: Cross-compile
+        run: |
+          mkdir -p dist
+          ver="${GITHUB_REF_NAME}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.tag }}" ]; then
+            ver="${{ inputs.tag }}"
+          fi
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+          for pair in linux/amd64 linux/arm64 windows/amd64 darwin/amd64 darwin/arm64; do
+            os=${pair%/*}
+            arch=${pair#*/}
+            out="dist/pomra-${ver}-${os}-${arch}"
+            if [ "$os" = "windows" ]; then out="${out}.exe"; fi
+            echo "building $out"
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags="-s -w" -o "$out" ./cmd/pomra
+          done
+          (cd dist && sha256sum pomra-* > SHA256SUMS.txt)
+          ls -la dist/
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pomra-binaries
+          path: dist/*
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          body: |
+            Pomra — local Evidence→Verdict CLI for payment webhooks.
+
+            - Not a gateway · not SaaS · optional-first
+            - `pomra wow` intentional FAIL (exit 2) is expected
+            - Media kit: `docs/MEDIA_KIT.md` · copy: `docs/media/COPY_PACK.md`
+            - Platforms: Linux · Windows · macOS · Docker · K8s
+
+            Verify: `sha256sum -c SHA256SUMS.txt`
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

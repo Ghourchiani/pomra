@@ -1,0 +1,54 @@
+# Optional lab Deployment — Pomra Core never requires Kubernetes.
+# Image: build with `docker build -t pomra:local .` then load into your cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pomra
+  namespace: pomra
+  labels:
+    app.kubernetes.io/name: pomra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pomra
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pomra
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+        - name: pomra
+          image: pomra:local
+          imagePullPolicy: IfNotPresent
+          args: ["doctor"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pomra
+  namespace: pomra
+spec:
+  selector:
+    app.kubernetes.io/name: pomra
+  ports:
+    - name: unused
+      port: 8080
+      targetPort: 8080
+  # CLI-first: Service is a placeholder for future HTTP score export sidecar.
+  type: ClusterIP

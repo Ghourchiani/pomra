@@ -1,0 +1,14 @@
+/* Pomra brand tokens — honest dark green, not purple SaaS */
+:root {
+  --pt-bg: #0b0f0e;
+  --pt-surface: #121a17;
+  --pt-ink: #e8f0ec;
+  --pt-mute: #8aa396;
+  --pt-line: #1c2a24;
+  --pt-pass: #3dd68c;
+  --pt-fail: #ff5c5c;
+  --pt-warn: #f0c14b;
+  --pt-font-display: "IBM Plex Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --pt-font-body: "IBM Plex Sans", "DejaVu Sans", system-ui, sans-serif;
+  --pt-radius: 0; /* sharp — evidence, not soft marketing */
+}

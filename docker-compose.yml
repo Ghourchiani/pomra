@@ -1,0 +1,33 @@
+# Optional live demo stack. Core never requires Docker — this is DX only.
+services:
+  mock-sut:
+    image: golang:1.22-bookworm
+    working_dir: /src
+    volumes:
+      - ./:/src
+    command: ["go", "run", "./examples/mock-sut", "-addr", ":18080", "-secret", "test-secret"]
+    ports:
+      - "18080:18080"
+
+  pomra:
+    build: .
+    depends_on:
+      - mock-sut
+    environment:
+      - POMRA_ALLOW_PRIVATE=1
+    # allow-private: mock-sut is on docker network / private IP
+    entrypoint: ["pomra"]
+    command:
+      - scan
+      - --scenario
+      - duplicate_initial
+      - --webhook-url
+      - http://mock-sut:18080/webhook
+      - --witness-url
+      - http://mock-sut:18080/state
+      - --secret
+      - test-secret
+      - --allow-private
+      - true
+      - --behavior
+      - buggy_duplicate
