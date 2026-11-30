@@ -25,3 +25,7 @@ packs/*/.venv/
 
 # Media build cache (keep MP4/JPG/SVG; drop frame dumps)
 docs/media/video/frames/
+
+# Python packaging residue
+*.egg-info/
+sdk/python/*.egg-info/
