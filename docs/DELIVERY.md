@@ -3,7 +3,7 @@
 > **Maintainer archive** of what shipped in the first public cut.  
 > Users: [`../README.md`](../README.md) · [`GETTING_STARTED.md`](GETTING_STARTED.md) · [`TUTORIAL.md`](TUTORIAL.md).
 
-**Date:** 2026-11-30 · Repo: [BTF-Kabir-2020/pomra](https://github.com/BTF-Kabir-2020/pomra)
+**Date:** 2026-11-30 · Repo: [BTF-Kabir-2020/pomra](https://github.com/Ghourchiani/pomra)
 
 ## Shipped
 

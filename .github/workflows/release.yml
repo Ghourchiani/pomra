@@ -93,8 +93,8 @@ jobs:
             org.opencontainers.image.vendor=Pouya Ghourchiani
             org.opencontainers.image.authors=Pouya Ghourchiani <pouya@pouyagh.ir>
             org.opencontainers.image.url=https://ghourchiani.ir/projects/pomra
-            org.opencontainers.image.source=https://github.com/BTF-Kabir-2020/pomra
-            org.opencontainers.image.documentation=https://github.com/BTF-Kabir-2020/pomra#readme
+            org.opencontainers.image.source=https://github.com/Ghourchiani/pomra
+            org.opencontainers.image.documentation=https://github.com/Ghourchiani/pomra#readme
             org.opencontainers.image.licenses=Apache-2.0
 
       - uses: docker/login-action@v3

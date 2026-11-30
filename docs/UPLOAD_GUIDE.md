@@ -1,6 +1,6 @@
 # راهنمای آپلود و ریلیز Pomra (گام‌به‌گام)
 
-> **مخاطب:** نگهدارنده. ریپوی عمومی الان زنده است: [BTF-Kabir-2020/pomra](https://github.com/BTF-Kabir-2020/pomra).  
+> **مخاطب:** نگهدارنده. ریپوی عمومی الان زنده است: [BTF-Kabir-2020/pomra](https://github.com/Ghourchiani/pomra).  
 > کاربر عادی: [`../README.fa.md`](../README.fa.md).
 
 این راهنما برای ریلیز بعدی / چک Social preview است. چک‌لیست کوتاه: [`RELEASE.md`](RELEASE.md).

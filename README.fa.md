@@ -5,8 +5,8 @@
 پول جابه‌جا نمی‌کند. بانک / درگاه / فروشگاه نیست.  
 قبل از لانچ چک می‌کند سیستم‌تان با پیام تقلبی، تکرار، race، دستکاری مبلغ و حقه‌های مشابه گول نخورد.
 
-[![CI](https://github.com/BTF-Kabir-2020/pomra/actions/workflows/ci.yml/badge.svg)](https://github.com/BTF-Kabir-2020/pomra/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/BTF-Kabir-2020/pomra?style=flat-square&label=release)](https://github.com/BTF-Kabir-2020/pomra/releases/latest)
+[![CI](https://github.com/Ghourchiani/pomra/actions/workflows/ci.yml/badge.svg)](https://github.com/Ghourchiani/pomra/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Ghourchiani/pomra?style=flat-square&label=release)](https://github.com/Ghourchiani/pomra/releases/latest)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 ## نصب
 
-- **باینری:** [Releases · v0.1.0](https://github.com/BTF-Kabir-2020/pomra/releases/tag/v0.1.0) (لینوکس / مک / ویندوز + `SHA256SUMS.txt`)
+- **باینری:** [Releases · v0.1.0](https://github.com/Ghourchiani/pomra/releases/tag/v0.1.0) (لینوکس / مک / ویندوز + `SHA256SUMS.txt`)
 - **داکر:** `docker pull ghcr.io/ghourchiani/pomra:0.1.0` (GitHub Packages / GHCR)
 - **از سورس:** پایین
 

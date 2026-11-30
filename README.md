@@ -5,8 +5,8 @@
 It does **not** take money. It is **not** a bank, PSP, or checkout app.  
 It checks whether your shop or app can be fooled by forged callbacks, replays, races, amount tricks, and similar attacks — **before** you go live.
 
-[![CI](https://github.com/BTF-Kabir-2020/pomra/actions/workflows/ci.yml/badge.svg)](https://github.com/BTF-Kabir-2020/pomra/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/BTF-Kabir-2020/pomra?style=flat-square&label=release)](https://github.com/BTF-Kabir-2020/pomra/releases/latest)
+[![CI](https://github.com/Ghourchiani/pomra/actions/workflows/ci.yml/badge.svg)](https://github.com/Ghourchiani/pomra/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Ghourchiani/pomra?style=flat-square&label=release)](https://github.com/Ghourchiani/pomra/releases/latest)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
 
 <p align="center">
@@ -19,7 +19,7 @@ It checks whether your shop or app can be fooled by forged callbacks, replays, r
 
 ## Install
 
-- **Binaries:** [Releases · v0.1.0](https://github.com/BTF-Kabir-2020/pomra/releases/tag/v0.1.0) (Linux / macOS / Windows + `SHA256SUMS.txt`)
+- **Binaries:** [Releases · v0.1.0](https://github.com/Ghourchiani/pomra/releases/tag/v0.1.0) (Linux / macOS / Windows + `SHA256SUMS.txt`)
 - **Docker:** `docker pull ghcr.io/ghourchiani/pomra:0.1.0` (GitHub Packages / GHCR)
 - **From source:** below
 

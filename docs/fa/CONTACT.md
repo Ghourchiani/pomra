@@ -5,7 +5,7 @@
 ## تماس
 | | |
 |--|--|
-| باگ / PR | [Issues گیت‌هاب](https://github.com/BTF-Kabir-2020/pomra/issues) |
+| باگ / PR | [Issues گیت‌هاب](https://github.com/Ghourchiani/pomra/issues) |
 | ایمیل | [pouya@pouyagh.ir](mailto:pouya@pouyagh.ir) |
 | سایت | [ghourchiani.ir](https://ghourchiani.ir) · [فرم تماس](https://ghourchiani.ir/contact) |
 

@@ -41,7 +41,7 @@ pomra wow
 ```
 
 - Project: [/projects/pomra](/projects/pomra)
-- GitHub: [BTF-Kabir-2020/pomra](https://github.com/BTF-Kabir-2020/pomra)
+- GitHub: [BTF-Kabir-2020/pomra](https://github.com/Ghourchiani/pomra)
 - Media kit (carousel, short/mid/long video, captions): in-repo `docs/MEDIA_KIT.md`
 - Author: [/about](/about) · contact [/contact](/contact)
 

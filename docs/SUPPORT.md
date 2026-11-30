@@ -5,7 +5,7 @@ Maintained by **Pouya Ghourchiani** as an open-source author — not a company p
 ## Contact
 | | |
 |--|--|
-| Bugs / PRs | [GitHub issues](https://github.com/BTF-Kabir-2020/pomra/issues) |
+| Bugs / PRs | [GitHub issues](https://github.com/Ghourchiani/pomra/issues) |
 | Email | [pouya@pouyagh.ir](mailto:pouya@pouyagh.ir) |
 | Site | [ghourchiani.ir](https://ghourchiani.ir) · [contact form](https://ghourchiani.ir/contact) |
 

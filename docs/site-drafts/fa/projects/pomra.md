@@ -49,7 +49,7 @@ pomra doctor   # برنامه‌ریزی‌شده: ۰
 
 ## لینک‌ها
 
-- گیت‌هاب: [BTF-Kabir-2020/pomra](https://github.com/BTF-Kabir-2020/pomra)
+- گیت‌هاب: [BTF-Kabir-2020/pomra](https://github.com/Ghourchiani/pomra)
 - فهرست مستندات: `docs/INDEX.md` · فارسی `docs/fa/`
 - کیت رسانه: `docs/MEDIA_KIT.md` · `docs/media/COPY_PACK.md`
 - تماس: [فرم تماس](/fa/contact) · [درباره](/fa/about)

@@ -24,7 +24,7 @@ type Provider struct {
 var registry = map[string]Provider{
 	"generic": {
 		ID: "generic", DisplayName: "Generic HMAC (default)", Kind: KindSignedWebhook,
-		DocURL: "https://github.com/BTF-Kabir-2020/pomra",
+		DocURL: "https://github.com/Ghourchiani/pomra",
 	},
 	"stripe": {
 		ID: "stripe", DisplayName: "Stripe-Signature (optional)", Kind: KindSignedWebhook,
