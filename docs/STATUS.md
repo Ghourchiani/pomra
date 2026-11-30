@@ -69,6 +69,7 @@ Not a payment gateway. Not a job queue. Not hosted SaaS.
 | GitHub Release workflow (multi-OS + SHA256) | yes | workflow file | yes (needs public repo + tag) |
 | Issue/PR templates · CoC | yes | files | yes |
 | Optional crypto algs (none/HMAC/Ed25519/RSA/AES-GCM) | yes | `internal/cryptoalg` + CLI | yes (opt-in; plaintext OK) |
+| OpenAPI 3 + Postman collection + REST contract tests | yes | `docs/openapi` · `docs/postman` · `make rest-test` | yes |
 | Upload/release human guide | yes | `docs/UPLOAD_GUIDE.md` | yes |
 | CHANGELOG v0.1.0 | yes | `CHANGELOG.md` | yes |
 | npm / PyPI / crates.io publish | deferred | local sdk/ | not a v0.1 blocker |

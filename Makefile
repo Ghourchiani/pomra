@@ -55,6 +55,10 @@ live-demo: build
 sim:
 	bash scripts/simulate_real.sh
 
+# OpenAPI + mock-sut REST contract (curl; newman optional)
+rest-test:
+	bash scripts/rest_contract_test.sh
+
 docker:
 	docker build -t pomra:local .
 
