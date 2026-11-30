@@ -1,5 +1,5 @@
 ---
-title: HTTP ۲۰۰ یعنی «پرداخت شد» نیست — Pomra (CLI از Evidence تا Verdict)
+title: HTTP ۲۰۰ یعنی پرداخت شد نیست — Pomra
 description: چرا ۲۰۰ وب‌هوک مساوی پرداخت نیست و CLI محلی Pomra بدون تبدیل‌شدن به درگاه، کنترل‌های پرداخت را نمره می‌دهد.
 lang: fa
 pubDate: 2026-11-30
