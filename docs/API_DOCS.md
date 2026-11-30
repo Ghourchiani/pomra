@@ -30,8 +30,8 @@ Or import the YAML into [editor.swagger.io](https://editor.swagger.io).
 
 ## Postman / Newman
 
-1. Start mock-sut: `go run ./examples/mock-sut -addr 127.0.0.1:18080 -secret test-secret`  
-   (if port busy, change env `baseUrl`)
+1. Start mock-sut: `go run ./examples/mock-sut -addr 127.0.0.1:17913 -secret test-secret`  
+   (paths default to `/pomra/*`; if port busy, change env `baseUrl`)
 2. Import collection + environment from `docs/postman/`
 3. Run folder top-to-bottom (tests assert status + JSON shape)
 

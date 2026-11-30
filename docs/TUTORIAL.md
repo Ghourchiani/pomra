@@ -37,25 +37,25 @@ Shareable HTML:
 Terminal A:
 ```bash
 make mock-sut
-# listens :18080  secret=test-secret
+# listens 127.0.0.1:17913  paths /pomra/*  secret=test-secret
 ```
 Terminal B:
 ```bash
 ./bin/pomra scan --scenario duplicate_initial \
-  --webhook-url http://127.0.0.1:18080/webhook \
-  --witness-url http://127.0.0.1:18080/state \
+  --webhook-url http://127.0.0.1:17913/pomra/webhook \
+  --witness-url http://127.0.0.1:17913/pomra/state \
   --secret test-secret \
-  --allow-weak-secret
+  --allow-private --allow-weak-secret
 ```
-Expect **PASS** (idempotent mock).
+Expect **PASS** (idempotent mock). Or just: `make live-demo`.
 
 Buggy mode (should FAIL):
 ```bash
-go run ./examples/mock-sut -addr :18082 -secret test-secret -buggy &
+go run ./examples/mock-sut -addr 127.0.0.1:17915 -secret test-secret -buggy &
 ./bin/pomra scan --scenario duplicate_initial \
-  --webhook-url http://127.0.0.1:18082/webhook \
-  --witness-url http://127.0.0.1:18082/state \
-  --secret test-secret --allow-weak-secret
+  --webhook-url http://127.0.0.1:17915/pomra/webhook \
+  --witness-url http://127.0.0.1:17915/pomra/state \
+  --secret test-secret --allow-private --allow-weak-secret
 ```
 
 ## 5) Wire your app

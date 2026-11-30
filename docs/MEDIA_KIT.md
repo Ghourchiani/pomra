@@ -1,12 +1,11 @@
 # Pomra Media Kit
 
+> **Maintainer / launch assets.** Users: start at [`../README.md`](../README.md).
+
 Honest assets for a release people can trust — and share.
 
-**Location:** `docs/media/`  
-**Brand tokens:** `docs/media/brand-tokens.css`  
-**Regenerate:** `python3 scripts/render_social_stills.py` · `python3 scripts/render_demo_video.py` · `python3 scripts/render_launch_pack.py`  
-**Copy / all channels:** [`media/COPY_PACK.md`](media/COPY_PACK.md)  
-**ghourchiani.ir blog + projects:** [`media/GHOURCHIANI_SITE.md`](media/GHOURCHIANI_SITE.md) · [`site-drafts/`](site-drafts/)
+**Location:** `docs/media/` · regenerate: `scripts/render_social_stills.py` · `scripts/render_demo_video.py`  
+**Paste captions:** [`media/COPY_PACK.md`](media/COPY_PACK.md) · site drafts: [`site-drafts/`](site-drafts/)
 
 ---
 

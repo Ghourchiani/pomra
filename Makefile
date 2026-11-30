@@ -42,14 +42,14 @@ demo: build
 # Terminal A: make mock-sut
 # Terminal B: make live-demo
 mock-sut:
-	go run ./examples/mock-sut -addr :18080 -secret test-secret
+	go run ./examples/mock-sut -addr 127.0.0.1:17913 -secret test-secret
 
 live-demo: build
 	./bin/pomra scan --scenario duplicate_initial \
-	  --webhook-url http://127.0.0.1:18080/webhook \
-	  --witness-url http://127.0.0.1:18080/state \
+	  --webhook-url http://127.0.0.1:17913/pomra/webhook \
+	  --witness-url http://127.0.0.1:17913/pomra/state \
 	  --secret test-secret \
-	  --allow-private true
+	  --allow-private --allow-weak-secret
 
 # Realistic sim (free port, docker, cross, live HTTP) — do not rely on unit tests alone
 sim:

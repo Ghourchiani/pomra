@@ -60,13 +60,10 @@ make sim          # realistic simulation gate
 
 HTTP contracts: [`API_DOCS.md`](API_DOCS.md) · safety: [`SECURITY_CONTROLS.md`](SECURITY_CONTROLS.md).
 
-## Media & launch
-
-Demo video, logos, social stills: [`MEDIA_KIT.md`](MEDIA_KIT.md) · فارسی [`fa/MEDIA_KIT.md`](fa/MEDIA_KIT.md).  
-Assets: [`media/`](media/) · upload checklist: [`UPLOAD_GUIDE.md`](UPLOAD_GUIDE.md).
-
 ## Stack
 
 Go CLI · Rust crypto · Python/JS authoring SDKs · `examples/` · CI.
 
 Full map: [`INDEX.md`](INDEX.md) · tutorial: [`TUTORIAL.md`](TUTORIAL.md) · CLI: [`CLI.md`](CLI.md).
+
+Media / release checklists live under **Maintainer only** in the index — skip them to use the CLI.
