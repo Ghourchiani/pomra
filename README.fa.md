@@ -5,8 +5,9 @@
 پول جابه‌جا نمی‌کند. بانک / درگاه / فروشگاه نیست.  
 قبل از لانچ چک می‌کند سیستم‌تان با پیام تقلبی، تکرار، race، دستکاری مبلغ و حقه‌های مشابه گول نخورد.
 
-![Pomra](https://img.shields.io/badge/Pomra-webhook_truth-1f6f54?style=flat-square)
-![Exit](https://img.shields.io/badge/FAIL_exit-2-ff5c5c?style=flat-square)
+[![CI](https://github.com/BTF-Kabir-2020/pomra/actions/workflows/ci.yml/badge.svg)](https://github.com/BTF-Kabir-2020/pomra/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/BTF-Kabir-2020/pomra?style=flat-square&label=release)](https://github.com/BTF-Kabir-2020/pomra/releases/latest)
+[![License](https://img.shields.io/github/license/BTF-Kabir-2020/pomra?style=flat-square)](LICENSE)
 
 <p align="center">
   <img src="docs/media/social/before-after.jpg" alt="Pomra — HTTP 200 در برابر Evidence→Verdict" width="640" />
