@@ -5,7 +5,7 @@ Payment Security Testing CLI. Not a gateway. Not SaaS.
 ## Docs (read first)
 - Hub: `docs/INDEX.md`
 - Truth: `docs/STATUS.md` · Spec: `docs/SPEC_v0.1.md` · Security: `docs/SECURITY_CONTROLS.md`
-- FA: `docs/fa/README.md`
+- FA landing: `README.fa.md` · FA hub: `docs/fa/README.md` · extras: `docs/GETTING_STARTED.md`
 
 ## Stack
 - Go core/CLI (`cmd/`, `internal/`)
