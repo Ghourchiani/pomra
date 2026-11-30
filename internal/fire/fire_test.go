@@ -35,7 +35,7 @@ func TestFireDetectsDuplicateSideEffect(t *testing.T) {
 		Secret:      "s",
 		Repeat:      2,
 		Concurrency: 3,
-		VerifyCmd:   "cat " + counterFile,
+		VerifyCmd:   "cat " + strconv.Quote(counterFile),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -72,7 +72,7 @@ func TestFirePassWithIdempotentHandler(t *testing.T) {
 		Secret:      "s",
 		Repeat:      3,
 		Concurrency: 4,
-		VerifyCmd:   "cat " + counterFile,
+		VerifyCmd:   "cat " + strconv.Quote(counterFile),
 	})
 	if err != nil {
 		t.Fatal(err)
