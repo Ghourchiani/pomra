@@ -1,0 +1,65 @@
+# One Kubernetes pod per target (Indexed Job). Set completions = number of targets.
+# Bad pod/target does not stop siblings (backoffLimit + isolation).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pomra-scan-fleet-indexed
+  namespace: pomra
+  labels:
+    app.kubernetes.io/name: pomra
+    app.kubernetes.io/component: fleet-scan-indexed
+spec:
+  parallelism: 10
+  completions: 10
+  completionMode: Indexed
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pomra
+        app.kubernetes.io/component: fleet-scan-indexed
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+        - name: pomra
+          image: pomra:local
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - |
+              idx="${JOB_COMPLETION_INDEX:-0}"
+              exec pomra scan \
+                --scenario duplicate_initial \
+                --targets-file /config/targets.json \
+                --target-index "$idx" \
+                --allow-private true \
+                --format json
+          env:
+            - name: JOB_COMPLETION_INDEX
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.annotations['batch.kubernetes.io/job-completion-index']
+          volumeMounts:
+            - name: targets
+              mountPath: /config
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: targets
+          configMap:
+            name: pomra-targets

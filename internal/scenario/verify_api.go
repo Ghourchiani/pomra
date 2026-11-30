@@ -30,7 +30,8 @@ func VerifyAPIRequireVerify(sub evidence.Subject) Assertion {
 }
 
 // RunVerifyAPIInstrumented runs callback (+ optional verify) for Iran-style flows.
-func RunVerifyAPIInstrumented(a Assertion, led *witness.Ledger, doVerify bool, verifyOK bool) Result {
+func RunVerifyAPIInstrumented(a Assertion, led *witness.Ledger, doVerify bool, verifyOK bool) (res Result) {
+	defer recoverResult(a, &res)
 	a.Normalize()
 	beh := witness.BehRequireVerify
 	if a.Behavior == "skip_verify" {
@@ -61,5 +62,6 @@ func RunVerifyAPIInstrumented(a Assertion, led *witness.Ledger, doVerify bool, v
 		ExpectedAmount:           amount,
 		ExpectedCurrency:         cur,
 	})}
-	return Result{Assertion: a, Evidence: ev, Verdicts: items, Overall: verdict.Combine(items)}
+	res = Result{Assertion: a, Evidence: ev, Verdicts: items, Overall: verdict.Combine(items)}
+	return res
 }

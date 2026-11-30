@@ -1,0 +1,109 @@
+# Fleet scan options (pick one):
+#
+# A) Single pod, in-process parallel (up to 10 targets concurrently):
+#    Set parallelism/completions to 1 and --targets-parallel "10"
+#
+# B) One pod per target (Indexed Job) — scale to N = number of targets:
+#    parallelism/completions = N, each pod: --target-index $JOB_COMPLETION_INDEX
+#
+# Prep:
+#   kubectl -n pomra create configmap pomra-targets \
+#     --from-file=targets.json=examples/targets/fleet.example.json --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl apply -f deploy/kubernetes/namespace.yaml
+#   kubectl apply -f deploy/kubernetes/job-scan-fleet.yaml
+#
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pomra-scan-fleet
+  namespace: pomra
+  labels:
+    app.kubernetes.io/name: pomra
+    app.kubernetes.io/component: fleet-scan
+spec:
+  # Mode A default: one pod fans out in-process
+  parallelism: 1
+  completions: 1
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pomra
+        app.kubernetes.io/component: fleet-scan
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+        - name: pomra
+          image: pomra:local
+          imagePullPolicy: IfNotPresent
+          args:
+            - scan
+            - --scenario
+            - duplicate_initial
+            - --targets-file
+            - /config/targets.json
+            - --targets-parallel
+            - "10"
+            - --allow-private
+            - "true"
+            - --format
+            - json
+          volumeMounts:
+            - name: targets
+              mountPath: /config
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: targets
+          configMap:
+            name: pomra-targets
+---
+# Mode B — Indexed: one Kubernetes pod per target (example completions=10).
+# Uncomment / apply separately after adjusting completions to len(targets).
+# apiVersion: batch/v1
+# kind: Job
+# metadata:
+#   name: pomra-scan-fleet-indexed
+#   namespace: pomra
+# spec:
+#   parallelism: 10
+#   completions: 10
+#   completionMode: Indexed
+#   backoffLimit: 1
+#   template:
+#     spec:
+#       restartPolicy: Never
+#       containers:
+#         - name: pomra
+#           image: pomra:local
+#           command: ["sh", "-c"]
+#           args:
+#             - exec pomra scan --scenario duplicate_initial --targets-file /config/targets.json --target-index "${JOB_COMPLETION_INDEX}" --allow-private true --format json
+#           env:
+#             - name: JOB_COMPLETION_INDEX
+#               valueFrom:
+#                 fieldRef:
+#                   fieldPath: metadata.annotations['batch.kubernetes.io/job-completion-index']
+#           volumeMounts:
+#             - name: targets
+#               mountPath: /config
+#               readOnly: true
+#       volumes:
+#         - name: targets
+#           configMap:
+#             name: pomra-targets

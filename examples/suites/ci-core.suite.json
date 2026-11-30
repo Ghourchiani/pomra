@@ -1,0 +1,10 @@
+{
+  "schema": "pomra.suite.v0.1",
+  "name": "ci-core",
+  "files": [
+    "../scenarios/forged.example.json",
+    "../scenarios/replay_after_success.example.json",
+    "../scenarios/duplicate_initial.example.json",
+    "../scenarios/amount_tamper.example.json"
+  ]
+}

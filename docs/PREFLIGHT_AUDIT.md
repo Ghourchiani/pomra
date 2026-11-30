@@ -48,46 +48,32 @@ Pomra already has the right shield: intentional FAIL, SUPPORT_MATRIX “no”, B
 
 ---
 
-## 4. Pomra-specific findings (this machine)
+## 4. Pomra-specific status (current machine)
 
 | Risk | Status | Action before push |
 |------|--------|--------------------|
-| Git has **1 commit** still full of **PayTruth** paths (`cmd/paytruth`, old README) | **HIGH** | Do **orphan / squash to one clean Pomra commit** — do not push current `43dc852` history |
-| `go.mod` → `github.com/BTF-Kabir-2020/pomra` | **FIXED** | Locked to personal GitHub account path |
-| Real secrets in tree | **OK** (no `.env`; only fixture `whsec_…test…` in tests) | Keep fixtures fake; never paste live PSP keys |
-| `bin/`, `.venv`, `target/` | **OK** (gitignored) | Double-check `git status` before push |
-| Media ~69MB | **OK-ish** | Prefer Git LFS later if growing; current MP4s are small |
-| `docs/launch/*` hiring / trending kits | **MEDIUM** | Fine as private notes; **don’t link from README** on day 1 (conflicts with BRAND_VOICE “no hiring funnel”) |
-| Amen named in old DECISIONS channel list | **fixed** | Removed employer channel from SUPPORT decision line |
-| Overclaim PSP Complete | **OK** if SUPPORT_MATRIX stays linked | Never soft-delete honesty rows for launch hype |
-| `gh` not logged in here | **ops** | Auth on your machine for create/push |
+| PayTruth in git history on `master` | **FIXED** | Orphan `master` is clean Pomra-only. Local branch `backup/paytruth-history` — **never push** |
+| `go.mod` → `github.com/BTF-Kabir-2020/pomra` | **FIXED** | Locked to personal GitHub account |
+| Real secrets in tree | **OK** | Fixtures only; no live PSP keys |
+| `bin/`, `.venv`, `target/`, `*.egg-info` | **OK** | gitignored |
+| Media size | **OK** | ship; LFS only if it grows a lot |
+| `docs/launch/*` hiring kits | **OK** | maintainer scratch — not linked from README |
+| Overclaim PSP Complete | **OK** | SUPPORT_MATRIX stays honest |
+| Remaining blockers | **ops only** | Create public repo · Social preview upload · push `master` only · tag when CI green |
 
 ---
 
-## 5. Mandatory sequence (error-minimizing)
+## 5. Mandatory sequence (error-minimizing) — remaining steps
 
 ```text
-1) Decide GitHub path (BTF-Kabir-2020/pomra  XOR  pomra-cli/pomra) → sync go.mod
-2) Orphan clean tree (no PayTruth commit on remote)
-3) git status — zero secrets, zero bin/, zero .venv
-4) make test && wow exit 2 && doctor planned:0
-5) Private repo first (optional 24h soak) OR public with v0.1.0-alpha.1
-6) Social preview upload BEFORE first big share
-7) One Release only when Actions green
-8) One announcement post — not five channels in one hour
-9) Patch bugs in v0.1.1 — do not delete the repo
-```
-
-Orphan recipe (local, no remote yet):
-
-```bash
-cd /root/pomra
-# after go.mod path is final:
-git checkout --orphan public-v0
-git add -A
-git status   # review every path
-git commit -m "release: Pomra 0.1.0"
-# later: git branch -M master && git remote add origin … && git push -u origin master
+1) git status — zero secrets, zero bin/, zero .venv
+2) make test && make rest-test && make sim
+3) ./bin/pomra doctor | grep 'planned: 0' ; wow exit 2
+4) Create GitHub repo BTF-Kabir-2020/pomra (private soak OK)
+5) Social preview ← docs/media/social/github-social.jpg BEFORE big share
+6) git push -u origin master   # do NOT push backup/paytruth-history
+7) tag v0.1.0 only when Actions green — one Release
+8) One announcement post; patch as v0.1.1 — never delete the repo
 ```
 
 ---

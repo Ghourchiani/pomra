@@ -1,0 +1,36 @@
+# Multi-host fleet lab. Port default 17913 (override POMRA_MOCK_PORT).
+services:
+  mock-sut-a:
+    image: golang:1.22-bookworm
+    working_dir: /src
+    volumes: ["./:/src"]
+    command: ["go", "run", "./examples/mock-sut", "-addr", ":17913", "-secret", "test-secret"]
+
+  mock-sut-b:
+    image: golang:1.22-bookworm
+    working_dir: /src
+    volumes: ["./:/src"]
+    command: ["go", "run", "./examples/mock-sut", "-addr", ":17913", "-secret", "test-secret"]
+
+  pomra-fleet:
+    build: .
+    depends_on: [mock-sut-a, mock-sut-b]
+    environment:
+      - POMRA_ALLOW_PRIVATE=1
+    volumes:
+      - ./examples/targets/fleet.docker.json:/config/targets.json:ro
+    entrypoint: ["pomra"]
+    command:
+      - scan
+      - --scenario
+      - duplicate_initial
+      - --targets-file
+      - /config/targets.json
+      - --targets-parallel
+      - "10"
+      - --allow-private
+      - "true"
+      - --behavior
+      - buggy_duplicate
+      - --format
+      - json

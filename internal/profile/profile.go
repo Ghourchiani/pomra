@@ -24,6 +24,7 @@ type Profile struct {
 	Format           string         `json:"format,omitempty"`
 	AssertFile       string         `json:"assertion_file,omitempty"`
 	Scenario         string         `json:"scenario,omitempty"`
+	UnixSocket       string         `json:"unix_socket,omitempty"` // optional UDS for live HTTP
 	Notify           map[string]any `json:"notify,omitempty"` // optional log/alert block
 }
 
@@ -101,6 +102,9 @@ func MergeFlags(p Profile, flags map[string]string) Profile {
 	}
 	if v := flags["kafka-topic"]; v != "" {
 		p.KafkaTopic = v
+	}
+	if v := flags["unix-socket"]; v != "" && v != "true" {
+		p.UnixSocket = v
 	}
 	if v := flags["profile"]; v != "" {
 		p.Name = v

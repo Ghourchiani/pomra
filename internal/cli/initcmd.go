@@ -14,11 +14,12 @@ func cmdInit(args []string) int {
 	force := f["force"] == "true"
 
 	files := map[string]string{
-		"pomra/assertions/forged.json":         assertForged,
-		"pomra/assertions/duplicate.json":      assertDup,
-		"pomra/assertions/verify_api_ok.json":  assertVerify,
-		".github/workflows/pomra.yml":          ghAction,
-		"pomra/README.md":                      dropReadme,
+		"pomra/assertions/forged.json":        assertForged,
+		"pomra/assertions/duplicate.json":     assertDup,
+		"pomra/assertions/verify_api_ok.json": assertVerify,
+		"pomra/suites/ci-core.suite.json":     suiteCore,
+		".github/workflows/pomra.yml":         ghAction,
+		"pomra/README.md":                     dropReadme,
 	}
 	for rel, body := range files {
 		path := filepath.Join(dir, rel)
@@ -115,6 +116,16 @@ const assertVerify = `{
 }
 `
 
+const suiteCore = `{
+  "schema": "pomra.suite.v0.1",
+  "name": "ci-core",
+  "files": [
+    "../assertions/forged.json",
+    "../assertions/duplicate.json"
+  ]
+}
+`
+
 const ghAction = `name: pomra
 on:
   pull_request:
@@ -128,31 +139,37 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
-      - name: Run Pomra demo scoreboard
+      - name: Pomra suite + compliance card
         run: |
           go build -o pomra ./cmd/pomra || true
           if [ -x ./pomra ]; then
+            ./pomra scan --suite-file pomra/suites/ci-core.suite.json --format json > pomra-report.json || true
+            ./pomra report summarize --file pomra-report.json --format md > pomra-card.md || true
             ./pomra demo --format html > pomra-score.html || true
-            ./pomra demo --log || true
           else
-            echo "Add Pomra as a module/submodule or download release binary"
+            echo "Add Pomra binary via release download or go build"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pomra-score
-          path: pomra-score.html
+          path: |
+            pomra-score.html
+            pomra-report.json
+            pomra-card.md
 `
 
 const dropReadme = `# Pomra drop
 
 This folder was created by pomra init.
 
-- Assertions: JSON scenarios for CI
-- Workflow: .github/workflows/pomra.yml uploads an HTML Pomra Score artifact
+- Assertions + suite for CI
+- Workflow uploads HTML score + compliance card
 
 Local:
 
     pomra demo
-    pomra scan --assertion-file pomra/assertions/duplicate.json
+    pomra scan --suite-file pomra/suites/ci-core.suite.json
+    pomra report summarize --file report.json --format text
+    pomra diff --a baseline.json --b report.json
 `

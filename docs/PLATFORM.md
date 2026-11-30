@@ -32,7 +32,7 @@ make build && ./bin/pomra doctor && ./bin/pomra wow
 make sim
 ```
 
-> Note: default mock port `:18080` may already be taken on shared hosts. `scripts/simulate_real.sh` picks a free port automatically.
+> Lab default mock port is **`:17913`** (avoids crowded `3000`/`8080`/`18080`). Override with `-addr` / `POMRA_MOCK_PORT`. `make sim` / `rest-test` pick an ephemeral free port automatically.
 
 ```bat
 REM Windows CMD
@@ -53,9 +53,21 @@ powershell -File scripts\build.ps1
 docker build -t pomra:local .
 docker compose run --rm pomra
 
+# Multi-host fleet lab (2 mock-suts + parallel scan)
+docker compose -f docker-compose.fleet.yml up --build --abort-on-container-exit
+
+# Optional nginx load balancer VIP :17914
+docker compose -f docker-compose.lb.yml up --build
+
 # Kubernetes (optional lab)
 kubectl apply -k deploy/kubernetes/
 kubectl -n pomra logs job/pomra-demo
+
+# Fleet on K8s (ConfigMap targets → 1 pod × parallel 10, or Indexed × N pods)
+kubectl -n pomra create configmap pomra-targets \
+  --from-file=targets.json=examples/targets/fleet.example.json
+kubectl apply -f deploy/kubernetes/job-scan-fleet.yaml
+# kubectl apply -f deploy/kubernetes/job-scan-fleet-indexed.yaml
 ```
 
 ## Live flags (all platforms)
@@ -71,6 +83,8 @@ kubectl -n pomra logs job/pomra-demo
 | grpc JSON gateway | `--witness grpc --witness-url` |
 
 Use `--allow-private true` for loopback / docker DNS / in-cluster names.
+
+Ports, paths, unix sockets, brokers, LB: [`ENDPOINTS.md`](ENDPOINTS.md).
 
 ## Honest limits
 - gRPC witness = customer JSON gateway (no grpc dep in Core).

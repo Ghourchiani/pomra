@@ -19,11 +19,20 @@ Truth: [`docs/STATUS.md`](docs/STATUS.md).
 - [x] Platform: Linux, Windows (`build.ps1`), Docker Compose, `make cross`
 - [x] Media kit + human voice
 
+## Done (org pack — still v0.1 local)
+- [x] `pomra report summarize` compliance card
+- [x] `pomra diff` report regression
+- [x] `--suite-file` named multi-assertion suites
+- [x] `--lock lab|prod` safety rails
+- [x] GitLab/Jenkins CI examples + richer `pomra init` Action
+- [x] Optional PSP fixture packs (honest — not Complete)
+
 ## Next (post-v0.1)
 - [ ] cargo-fuzz on nightly CI
 - [ ] Public `go install` module path / release binaries on GitHub Releases
 - [ ] Deeper Stripe suite beyond sign/verify helper (still not a Stripe product)
 - [ ] Optional real Redis service in CI (fake RESP e2e already ships)
+- [ ] Public repo upload / Social preview / live ghourchiani (human ops)
 
 ## Will not do in Core
 - Embed Kafka/Rabbit/Redis/Postgres inside Pomra

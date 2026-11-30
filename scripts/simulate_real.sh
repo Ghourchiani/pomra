@@ -65,7 +65,7 @@ set -e
 [[ "$fe" -eq 0 || "$fe" -eq 2 || "$fe" -eq 3 ]] && ok "forged scan exit $fe" || bad "forged scan exit $fe"
 
 echo "=== 7) live mock-sut (real HTTP) ==="
-# Never assume :18080 — production/docker may already bind it (this failed once in sim).
+# Ephemeral port — never assume crowded defaults (3000/8080/18080).
 PORT="$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')"
 BASE="http://127.0.0.1:${PORT}"
 go run ./examples/mock-sut -addr "127.0.0.1:${PORT}" -secret test-secret >/tmp/pomra-mock.log 2>&1 &
@@ -74,14 +74,14 @@ cleanup(){ kill "$MPID" 2>/dev/null || true; wait "$MPID" 2>/dev/null || true; }
 trap cleanup EXIT
 up=0
 for i in $(seq 1 40); do
-  if curl -sf "${BASE}/state" >/tmp/pomra-state.json; then up=1; break; fi
+  if curl -sf "${BASE}/pomra/state" >/tmp/pomra-state.json; then up=1; break; fi
   sleep 0.25
 done
 [[ "$up" -eq 1 ]] && ok "mock state up on :$PORT" || { bad "mock-sut not up on :$PORT"; tail -n 20 /tmp/pomra-mock.log || true; }
 set +e
 ./bin/pomra scan --scenario duplicate_initial \
-  --webhook-url "${BASE}/webhook" \
-  --witness-url "${BASE}/state" \
+  --webhook-url "${BASE}/pomra/webhook" \
+  --witness-url "${BASE}/pomra/state" \
   --secret test-secret \
   --allow-private true >/tmp/pomra-live.json 2>/tmp/pomra-live.err
 le=$?
@@ -104,14 +104,14 @@ cleanup2(){ kill "$MPID2" 2>/dev/null || true; wait "$MPID2" 2>/dev/null || true
 trap cleanup2 EXIT
 up2=0
 for i in $(seq 1 40); do
-  if curl -sf "${BASE2}/state" >/dev/null; then up2=1; break; fi
+  if curl -sf "${BASE2}/pomra/state" >/dev/null; then up2=1; break; fi
   sleep 0.25
 done
 [[ "$up2" -eq 1 ]] && ok "buggy mock up :$PORT2" || bad "buggy mock down"
 set +e
 ./bin/pomra scan --scenario duplicate_initial \
-  --webhook-url "${BASE2}/webhook" \
-  --witness-url "${BASE2}/state" \
+  --webhook-url "${BASE2}/pomra/webhook" \
+  --witness-url "${BASE2}/pomra/state" \
   --secret test-secret \
   --allow-private true >/tmp/pomra-live-buggy.json 2>/tmp/pomra-live-buggy.err
 be=$?

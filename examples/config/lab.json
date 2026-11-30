@@ -1,0 +1,7 @@
+{
+  "name": "lab",
+  "mode": "offline",
+  "provider": "generic",
+  "format": "json",
+  "_comment": "Use with: pomra scan --lock lab …  Allows private/loopback, any scheme. Not for production live URLs."
+}

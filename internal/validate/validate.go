@@ -37,13 +37,37 @@ const (
 	MaxWaitMS        = 120_000
 )
 
+// SchemeMode locks URL schemes for live targets (webhook/witness/api/alert).
+// Empty or "any" = http and https (default). "https" / "http" = that scheme only.
+type SchemeMode string
+
+const (
+	SchemeAny   SchemeMode = "any"
+	SchemeHTTPS SchemeMode = "https"
+	SchemeHTTP  SchemeMode = "http"
+)
+
 type URLPolicy struct {
-	AllowLoopback bool // httptest / local mock-sut
-	AllowPrivate  bool // RFC1918 — default false for production live scans
+	AllowLoopback bool       // 127.0.0.1 / ::1 — local mock-sut
+	AllowPrivate  bool       // RFC1918 — default false for production live scans
+	Scheme        SchemeMode // any | https | http — default any
 }
 
 func DefaultURLPolicy() URLPolicy {
-	return URLPolicy{AllowLoopback: true, AllowPrivate: false}
+	return URLPolicy{AllowLoopback: true, AllowPrivate: false, Scheme: SchemeAny}
+}
+
+func ParseSchemeMode(s string) (SchemeMode, error) {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "", "any", "both", "*":
+		return SchemeAny, nil
+	case "https", "https-only", "tls":
+		return SchemeHTTPS, nil
+	case "http", "http-only", "cleartext":
+		return SchemeHTTP, nil
+	default:
+		return "", fmt.Errorf("validate: url-scheme must be any|https|http (got %q)", s)
+	}
 }
 
 func Scenario(id string) error {
@@ -190,6 +214,24 @@ func HTTPURL(raw string, pol URLPolicy) error {
 	scheme := strings.ToLower(u.Scheme)
 	if scheme != "http" && scheme != "https" {
 		return fmt.Errorf("validate: url scheme must be http or https (got %q)", u.Scheme)
+	}
+	mode := pol.Scheme
+	if mode == "" {
+		mode = SchemeAny
+	}
+	switch mode {
+	case SchemeAny:
+		// both ok
+	case SchemeHTTPS:
+		if scheme != "https" {
+			return fmt.Errorf("validate: policy requires https (got %s)", scheme)
+		}
+	case SchemeHTTP:
+		if scheme != "http" {
+			return fmt.Errorf("validate: policy requires http (got %s)", scheme)
+		}
+	default:
+		return fmt.Errorf("validate: unknown scheme policy %q", mode)
 	}
 	if u.Host == "" {
 		return fmt.Errorf("validate: url host required")

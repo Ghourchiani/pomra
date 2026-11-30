@@ -20,13 +20,13 @@ info:
     url: https://www.apache.org/licenses/LICENSE-2.0.html
 
 servers:
-  - url: http://127.0.0.1:18080
-    description: Local mock-sut default (use a free port if busy — see make sim)
+  - url: http://127.0.0.1:17913
+    description: Local mock-sut lab default (avoids crowded 3000/8080/18080 — override freely)
   - url: http://127.0.0.1:{port}
     description: Custom local port
     variables:
       port:
-        default: "18080"
+        default: "17913"
 
 tags:
   - name: Stimulus
@@ -37,7 +37,7 @@ tags:
     description: Optional FAIL notify sink (you host)
 
 paths:
-  /webhook:
+  /pomra/webhook:
     post:
       tags: [Stimulus]
       summary: Payment webhook callback (generic HMAC dialect)
@@ -79,7 +79,7 @@ paths:
               schema:
                 type: string
 
-  /state:
+  /pomra/state:
     get:
       tags: [Witness]
       summary: Witness JSON snapshot

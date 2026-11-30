@@ -1,0 +1,34 @@
+{
+  "targets": [
+    {
+      "id": "shop-a",
+      "webhook_url": "https://pay.shop-a.example/pomra/webhook",
+      "witness_url": "https://pay.shop-a.example/pomra/state",
+      "secret": "replace-me-min-8chars",
+      "note": "primary domain — paths are yours to choose"
+    },
+    {
+      "id": "shop-b-sub",
+      "webhook_url": "https://hooks.shop-b.example/custom/wh",
+      "witness_url": "https://hooks.shop-b.example/custom/state",
+      "secret": "replace-me-min-8chars",
+      "note": "subdomain + custom paths"
+    },
+    {
+      "id": "edge-ip",
+      "webhook_url": "http://10.0.0.41:17913/pomra/webhook",
+      "witness_url": "http://10.0.0.41:17913/pomra/state",
+      "secret": "test-secret",
+      "allow_private": true,
+      "note": "raw IP / hybrid — lab default port 17913"
+    },
+    {
+      "id": "via-lb",
+      "webhook_url": "http://127.0.0.1:17914/pomra/webhook",
+      "witness_url": "http://127.0.0.1:17914/pomra/state",
+      "secret": "test-secret",
+      "allow_private": true,
+      "note": "optional load-balancer VIP (see docker-compose.lb.yml)"
+    }
+  ]
+}
