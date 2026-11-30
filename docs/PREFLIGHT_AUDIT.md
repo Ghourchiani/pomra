@@ -1,4 +1,7 @@
-# Preflight audit — before first public upload
+# Preflight audit — maintainer checklist
+
+> **Audience:** maintainer only. Public repo is already live: `github.com/BTF-Kabir-2020/pomra`.  
+> Visitors: start at [`../README.md`](../README.md), not here.
 
 Written for Pomra + lessons from OSS communities, businesses, and security news.  
 Companion: [`UPLOAD_GUIDE.md`](UPLOAD_GUIDE.md) · [`RELEASE.md`](RELEASE.md).
@@ -59,21 +62,18 @@ Pomra already has the right shield: intentional FAIL, SUPPORT_MATRIX “no”, B
 | Media size | **OK** | ship; LFS only if it grows a lot |
 | `docs/launch/*` hiring kits | **OK** | maintainer scratch — not linked from README |
 | Overclaim PSP Complete | **OK** | SUPPORT_MATRIX stays honest |
-| Remaining blockers | **ops only** | Create public repo · Social preview upload · push `master` only · tag when CI green |
+| Public repo | **DONE** | `BTF-Kabir-2020/pomra` on `master` |
+| Remaining | **ops only** | Social preview image · first `v0.1.0` tag when ready · never push `backup/paytruth-history` |
 
 ---
 
-## 5. Mandatory sequence (error-minimizing) — remaining steps
+## 5. Remaining maintainer steps
 
 ```text
-1) git status — zero secrets, zero bin/, zero .venv
-2) make test && make rest-test && make sim
-3) ./bin/pomra doctor | grep 'planned: 0' ; wow exit 2
-4) Create GitHub repo BTF-Kabir-2020/pomra (private soak OK)
-5) Social preview ← docs/media/social/github-social.jpg BEFORE big share
-6) git push -u origin master   # do NOT push backup/paytruth-history
-7) tag v0.1.0 only when Actions green — one Release
-8) One announcement post; patch as v0.1.1 — never delete the repo
+1) Settings → Social preview ← docs/media/social/github-social.jpg
+2) Keep CI green on master; never push backup/paytruth-history
+3) tag v0.1.0 only when ready — one Release
+4) One announcement post; patch as v0.1.1 — never delete the repo
 ```
 
 ---

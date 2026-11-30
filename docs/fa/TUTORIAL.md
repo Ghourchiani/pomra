@@ -34,11 +34,13 @@ make test && make build
 ```bash
 # ترمینال A
 make mock-sut
+# پیش‌فرض: 127.0.0.1:17913 و مسیر /pomra/*
 # ترمینال B
 ./bin/pomra scan --scenario duplicate_initial \
-  --webhook-url http://127.0.0.1:18080/webhook \
-  --witness-url http://127.0.0.1:18080/state \
-  --secret test-secret --allow-weak-secret
+  --webhook-url http://127.0.0.1:17913/pomra/webhook \
+  --witness-url http://127.0.0.1:17913/pomra/state \
+  --secret test-secret --allow-private --allow-weak-secret
+# یا: make live-demo
 ```
 
 ## ۵) اتصال به اپ خودتان
