@@ -41,7 +41,8 @@ func Help(lang string) string {
 
   pomra explain|doctor [--lang fa]
   pomra demo|scan …   [--log --log-file PATH --alert-webhook URL]
-  pomra capabilities|providers|adapters
+  pomra capabilities|providers|adapters|crypto list
+  pomra sign|verify|encrypt|decrypt   # رمز/امضا اختیاری — docs/CRYPTO.md
 
 خروجی: 0 موفق · 1 ابزار · 2 FAIL · 3 نامشخص
 نقش‌ها: docs/fa/ROLES.md

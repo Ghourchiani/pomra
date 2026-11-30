@@ -13,5 +13,7 @@ Run `pomra providers` for live status.
 | `idpay` | verify_api | optional | same family |
 | `nextpay` | verify_api | optional | same family |
 
+Algorithm catalog (sign/encrypt, independent of provider id): [`CRYPTO.md`](CRYPTO.md) · `pomra crypto list`.
+
 Honesty: [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md).  
 Not a certified Binance/PayPal/Zarinpal vendor product.

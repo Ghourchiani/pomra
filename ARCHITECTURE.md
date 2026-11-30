@@ -11,6 +11,7 @@ capability.Catalog  →  doctor / capabilities CLI
         ├─ stimulus.*                    webhook core; api + kafka publish bridge optional
         ├─ witness.*                     http_json/grpc/sql/graphql/kafka/rabbit/redis — optional
         ├─ provider.*                    generic default; stripe/SW/paypal/binance/Iran dialects optional
+        ├─ cryptoalg.*                   none|HMAC|Ed25519|RSA|AES-GCM — all optional (plaintext OK)
         ├─ export.*                      json default; sarif/html optional
         ├─ platform.*                    linux core; macos/windows/docker/k8s optional
         └─ sdk / locale                  python/js/fa optional

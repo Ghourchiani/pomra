@@ -43,6 +43,18 @@ body='{"payment_ref":"pay_sim","amount":10000}'
 sig="$(./bin/pomra sign --provider generic --secret test-secret --body "$body")"
 ./bin/pomra verify --provider generic --secret test-secret --body "$body" --sig "$sig" >/tmp/pomra-verify.txt
 grep -q 'VALID' /tmp/pomra-verify.txt && ok "sign/verify VALID (sig len=${#sig})" || bad "verify not VALID: $(cat /tmp/pomra-verify.txt)"
+# optional crypto surface (none / encrypt / ed25519) — must not be mandatory
+./bin/pomra crypto list >/tmp/pomra-crypto-list.txt
+grep -q 'aes-256-gcm' /tmp/pomra-crypto-list.txt && ok "crypto list" || bad "crypto list"
+plain="$(./bin/pomra encrypt --alg none --body hi)"
+[[ "$plain" == "hi" ]] && ok "encrypt none" || bad "encrypt none"
+env="$(./bin/pomra encrypt --alg aes-256-gcm --key demokey --body "$body" --allow-weak-key true)"
+dec="$(./bin/pomra decrypt --alg aes-256-gcm --key demokey --body "$env" --allow-weak-key true)"
+[[ "$dec" == "$body" ]] && ok "aes-gcm roundtrip" || bad "aes-gcm"
+seed="$(python3 -c 'import os;print(os.urandom(32).hex())')"
+esig="$(./bin/pomra sign --alg ed25519 --key "$seed" --body rawmsg --raw true)"
+./bin/pomra verify --alg ed25519 --key "$seed" --body rawmsg --sig "$esig" --raw true | grep -q VALID \
+  && ok "ed25519 roundtrip" || bad "ed25519"
 
 echo "=== 6) assertion-file scan (offline instrumentation) ==="
 set +e

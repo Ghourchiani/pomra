@@ -67,6 +67,12 @@ func Main(args []string) int {
 		return cmdSign(args[1:])
 	case "verify":
 		return cmdVerify(args[1:])
+	case "crypto":
+		return cmdCrypto(args[1:])
+	case "encrypt":
+		return cmdEncrypt(args[1:])
+	case "decrypt":
+		return cmdDecrypt(args[1:])
 	case "scan":
 		return cmdScan(args[1:], lang)
 	case "demo":
@@ -111,9 +117,12 @@ Nothing mandatory. Kafka/Redis/SQL/PSP/log/alert = opt-in.
   pomra explain|doctor [--lang fa]
   pomra init [--dir .] [--force]    # drop assertions + GitHub Action
   pomra wow | demo | scan …         # wow = demo with scoreboard
-  pomra capabilities|providers|adapters
+  pomra capabilities|providers|adapters|crypto list
+  pomra sign|verify [--provider … | --alg hmac-sha256|hmac-sha512|ed25519|rsa-sha256 …]
+  pomra encrypt|decrypt --alg aes-256-gcm|none --key … --body …
 
 Optional: --format json|sarif|html · --config · --log · --alert-webhook · live URLs
+Crypto is opt-in — plaintext + no encryption is valid (docs/CRYPTO.md).
 Exit: 0 PASS · 1 config · 2 FAIL · 3 INCONCLUSIVE
 `)
 }
@@ -417,9 +426,17 @@ func cmdScan(args []string, lang string) int {
 
 func cmdSign(args []string) int {
 	f := parseFlags(args)
+	if f["alg"] != "" {
+		sig, code := signWithAlg(f)
+		if code != 0 {
+			return code
+		}
+		fmt.Println(sig)
+		return 0
+	}
 	prov, secret, body := f["provider"], f["secret"], f["body"]
 	if prov == "" || secret == "" || body == "" {
-		fmt.Fprintln(os.Stderr, "sign requires --provider --secret --body")
+		fmt.Fprintln(os.Stderr, "sign requires --provider --secret --body  (or --alg …)")
 		return 1
 	}
 	ts := provider.NowUnix()
@@ -465,9 +482,12 @@ func cmdSign(args []string) int {
 
 func cmdVerify(args []string) int {
 	f := parseFlags(args)
+	if f["alg"] != "" {
+		return verifyWithAlg(f)
+	}
 	prov, secret, body, sig := f["provider"], f["secret"], f["body"], f["sig"]
 	if prov == "" || secret == "" || body == "" || sig == "" {
-		fmt.Fprintln(os.Stderr, "verify requires --provider --secret --body --sig")
+		fmt.Fprintln(os.Stderr, "verify requires --provider --secret --body --sig  (or --alg …)")
 		return 1
 	}
 	if err := validate.BodySize(len(body)); err != nil {
