@@ -30,19 +30,18 @@ git push origin v0.1.0
 `.github/workflows/release.yml` builds linux/windows/darwin amd64+arm64, uploads artifacts + SHA256SUMS, creates the GitHub Release.
 
 ## 3. After Release UI is green
-- [ ] Attach or confirm binaries on the Release page
-- [ ] Pin README blurb + before-after image
-- [ ] Optional: GHCR / Docker Hub (`docker build -t pomra:0.1.0 .`)
-- [ ] Post from `docs/media/COPY_PACK.md` (X · Bluesky · TG · …)
-- [ ] Later: copy `docs/site-drafts/` → ghourchiani.ir (see `docs/media/GHOURCHIANI_SITE.md`)
+- [ ] Confirm binaries + `SHA256SUMS.txt` on the Release page
+- [ ] Confirm GHCR: `docker pull ghcr.io/btf-kabir-2020/pomra:0.1.0` (Packages tab)
+- [ ] Social preview: `docs/media/social/github-social.jpg`
+- [ ] Wiki: leave thin (Home → README) or disable — do **not** duplicate `docs/`
+- [ ] Post from `docs/media/COPY_PACK.md` when ready
 
 ## 4. Explicitly later (not v0.1 blockers)
 | Channel | Why wait |
 |---------|----------|
-| npm `@pomra/authoring` | Authoring SDK only — CLI is the product |
-| PyPI `pomra` | Same |
-| crates.io `pomra-crypto` | Internal engine |
+| npm / PyPI / crates.io | Authoring/engine only — CLI ships as binary + GHCR |
 | Homebrew / Scoop | After first binary Release has users |
+| Fat Wiki | Docs stay in-repo so they version with code |
 
 ## 5. Rollback
 Delete the GitHub Release + tag if a bad build ships; never force-push `master` without agreement.
