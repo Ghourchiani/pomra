@@ -1,6 +1,6 @@
 ---
 title: Pomra
-description: Local Evidence→Verdict CLI for payment webhooks — not a gateway. Optional-first. Intentional FAIL demos. Exit 0/1/2/3.
+description: Local Evidence→Verdict CLI for payment webhooks — not a gateway. Optional-first. Intentional FAIL demos.
 lang: en
 permalink: /projects/pomra
 stack: ["Go", "Rust", "CLI", "Webhooks", "Docker", "OpenAPI"]
