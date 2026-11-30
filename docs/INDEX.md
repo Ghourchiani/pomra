@@ -1,10 +1,11 @@
 # Pomra documentation index
 
-**Start here:** [README](../README.md) → [`explain`](../README.md) → this index.
+**Start here:** [README](../README.md) · [README.fa](../README.fa.md) · [Getting started](GETTING_STARTED.md) · this index.
 
 ## Learn in order
 | # | Doc | Audience |
 |---|-----|----------|
+| 0 | [GETTING_STARTED](GETTING_STARTED.md) | Install · Docker · optional knobs · media |
 | 1 | [ROLES](ROLES.md) | Everyone — who uses what |
 | 2 | [TUTORIAL](TUTORIAL.md) | Dev / Admin — hands-on |
 | 3 | [CLI](CLI.md) | Operators — every command/flag (incl. crypto) |
@@ -21,7 +22,8 @@
 ## Persian (فارسی)
 | Doc | |
 |-----|--|
-| [fa/README](fa/README.md) | شروع سریع |
+| [README.fa](../README.fa.md) | شروع فارسی (لندینگ) |
+| [fa/README](fa/README.md) | فهرست لینک‌های فارسی |
 | [fa/TUTORIAL](fa/TUTORIAL.md) | آموزش گام‌به‌گام |
 | [fa/CLI](fa/CLI.md) | مرجع دستورات |
 | [fa/CRYPTO](fa/CRYPTO.md) | امضا/رمز اختیاری |

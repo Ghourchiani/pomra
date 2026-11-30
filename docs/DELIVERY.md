@@ -3,7 +3,7 @@
 **Date:** 2026-11-30  
 **Path:** `/root/pomra`  
 **Backup:** `/root/backups/pomra-pre-impl-20261130T055944Z.tgz`  
-**Docs hub:** [`INDEX.md`](INDEX.md) · Tutorial: [`TUTORIAL.md`](TUTORIAL.md) · FA: [`fa/README.md`](fa/README.md)
+**Docs hub:** [`INDEX.md`](INDEX.md) · Tutorial: [`TUTORIAL.md`](TUTORIAL.md) · Getting started: [`GETTING_STARTED.md`](GETTING_STARTED.md) · FA: [`../README.fa.md`](../README.fa.md)
 
 ## Shipped
 
